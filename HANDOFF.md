@@ -32,7 +32,7 @@ Honest reading: the ensemble beats the best single detector on synthetic, and do
 - Real-data F1 is very low and the ensemble loses to LOF there.
 - `streamlit run ui/app.py` was not launched in this session; `demo/` was only checked via `scripts/refresh_demo.py` and the tests.
 - `make` is not installed on this Windows box; the Makefile commands were run directly through `uv run python`.
-- Tags: `demo-safe-m1` exists; `demo-safe-m2` created locally. Pushing is not done (needs your approval).
+- Tags: `demo-safe-m1` exists; `demo-safe-m2` created. Both tags and `lead/day1` are pushed.
 
 ## Reproduce the demo
 ```bash
