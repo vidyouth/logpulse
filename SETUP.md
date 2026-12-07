@@ -14,19 +14,62 @@ cd logpulse
 
 Python 3.11 or newer. Check with `python --version`.
 
+**Always use a virtual environment.** Installing globally fails on several of
+our machines (see the uv note below) and we all need the same package versions.
+
 ```bash
 python -m venv .venv
 
 # Windows PowerShell
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 # macOS / Linux
 source .venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
+### `error: externally-managed-environment`
+
+You hit this if your Python is managed by **uv** (common on Windows) or by your
+Linux distro. It means "do not install into the global Python" — the fix is a
+venv, not a flag.
+
+With uv, which is what you already have, and much faster than pip:
+
+```powershell
+uv venv
+.\.venv\Scripts\Activate.ps1
+uv pip install -r requirements.txt
+```
+
+Without uv:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+py -m pip install -r requirements.txt
+```
+
+Do **not** use `--break-system-packages` to force it. It installs into the
+system Python and we end up debugging five different environments.
+
+### `Activate.ps1 cannot be loaded because running scripts is disabled`
+
+PowerShell's execution policy. Allow it for this terminal only:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+You should see `(.venv)` at the start of your prompt. If you don't, the install
+went to the wrong Python and nothing below will work.
+
 If `drain3` fails to install, ignore it. LogPulse has its own built-in
 templater and falls back to it automatically — nothing breaks.
+
+`pyarrow` is **not** optional: without it the pipeline cannot write Parquet.
+If it fails to build, `uv pip install pyarrow` on its own usually fixes it.
 
 ## 2. Prove it works, without waiting for the dataset
 
