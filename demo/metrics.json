@@ -1,39 +1,51 @@
 {
   "overall": {
     "detector": "all",
-    "tp": 32,
-    "fp": 20,
-    "fn": 6,
-    "tn": 201,
-    "precision": 0.6153846153846154,
-    "recall": 0.8421052631578947,
-    "f1": 0.7111111111111111,
-    "flagged_windows": 52,
+    "tp": 43,
+    "fp": 19,
+    "fn": 0,
+    "tn": 202,
+    "precision": 0.6935483870967742,
+    "recall": 1.0,
+    "f1": 0.8190476190476191,
+    "flagged_windows": 62,
     "evaluated_windows": 270
   },
   "per_detector": [
     {
       "detector": "ensemble",
-      "tp": 32,
-      "fp": 20,
-      "fn": 6,
-      "tn": 201,
-      "precision": 0.6153846153846154,
-      "recall": 0.8421052631578947,
-      "f1": 0.7111111111111111,
-      "flagged_windows": 52,
+      "tp": 43,
+      "fp": 19,
+      "fn": 0,
+      "tn": 202,
+      "precision": 0.6935483870967742,
+      "recall": 1.0,
+      "f1": 0.8190476190476191,
+      "flagged_windows": 62,
       "evaluated_windows": 270
     },
     {
       "detector": "ALL (union)",
-      "tp": 32,
-      "fp": 20,
-      "fn": 6,
-      "tn": 201,
-      "precision": 0.6153846153846154,
-      "recall": 0.8421052631578947,
-      "f1": 0.7111111111111111,
-      "flagged_windows": 52,
+      "tp": 43,
+      "fp": 19,
+      "fn": 0,
+      "tn": 202,
+      "precision": 0.6935483870967742,
+      "recall": 1.0,
+      "f1": 0.8190476190476191,
+      "flagged_windows": 62,
+      "evaluated_windows": 270
+    },
+    {
+      "detector": "iforest",
+      "tp": 19,
+      "fp": 3,
+      "fn": 17,
+      "tn": 218,
+      "precision": 0.8636363636363636,
+      "recall": 0.5277777777777778,
+      "f1": 0.6551724137931034,
+      "flagged_windows": 22,
       "evaluated_windows": 270
     },
     {
@@ -46,18 +58,6 @@
       "recall": 0.3953488372093023,
       "f1": 0.5,
       "flagged_windows": 25,
-      "evaluated_windows": 270
-    },
-    {
-      "detector": "iforest",
-      "tp": 10,
-      "fp": 3,
-      "fn": 26,
-      "tn": 218,
-      "precision": 0.7692307692307693,
-      "recall": 0.2777777777777778,
-      "f1": 0.40816326530612246,
-      "flagged_windows": 13,
       "evaluated_windows": 270
     },
     {
@@ -97,6 +97,18 @@
       "evaluated_windows": 270
     },
     {
+      "detector": "markov_surprise",
+      "tp": 7,
+      "fp": 1,
+      "fn": 37,
+      "tn": 220,
+      "precision": 0.875,
+      "recall": 0.1590909090909091,
+      "f1": 0.26923076923076916,
+      "flagged_windows": 8,
+      "evaluated_windows": 270
+    },
+    {
       "detector": "zscore_error_rate",
       "tp": 7,
       "fp": 3,
@@ -106,18 +118,6 @@
       "recall": 0.15555555555555556,
       "f1": 0.2545454545454545,
       "flagged_windows": 10,
-      "evaluated_windows": 270
-    },
-    {
-      "detector": "markov_surprise",
-      "tp": 5,
-      "fp": 2,
-      "fn": 36,
-      "tn": 219,
-      "precision": 0.7142857142857143,
-      "recall": 0.12195121951219512,
-      "f1": 0.20833333333333334,
-      "flagged_windows": 7,
       "evaluated_windows": 270
     },
     {
@@ -211,10 +211,44 @@
     "earliest_finding": "2026-12-07 09:20:00",
     "earliest_finding_service": "nova-compute",
     "earliest_finding_detector": "ensemble",
-    "earliest_finding_score": 0.896,
+    "earliest_finding_score": 0.892,
     "lead_time_minutes": 21.13,
     "detected_before_failure": true
   },
   "labelled_windows": 270,
-  "anomalous_windows": 49
+  "anomalous_windows": 49,
+  "consensus_weights": {
+    "weights": {
+      "zscore": 1.3446,
+      "mad": 0.5731,
+      "ewma_drift": 1.8183,
+      "iforest": 2.0,
+      "lof": 0.3486,
+      "first_seen_template": 0.3455,
+      "rare_template": 0.25,
+      "markov_surprise": 0.2961
+    },
+    "source": "measured-f1",
+    "file": "reports\\calibration\\detector_f1.json",
+    "calibration_set": [
+      "gradual_errors",
+      "saturation",
+      "cascade",
+      "latency_spike",
+      "benign_spike"
+    ],
+    "window": "1min",
+    "rule": "clip(F1_family / mean(positive F1), 0.25, 2.0)",
+    "family_f1": {
+      "ewma_drift": 0.4115,
+      "first_seen_template": 0.0782,
+      "iforest": 0.7035,
+      "lof": 0.0789,
+      "mad": 0.1297,
+      "markov_surprise": 0.067,
+      "rare_template": 0.0374,
+      "zscore": 0.3043
+    },
+    "handset_fallback_families": []
+  }
 }

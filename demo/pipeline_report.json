@@ -1,18 +1,21 @@
 {
   "ok": true,
+  "degraded": false,
+  "critical_failure": false,
+  "failed_agents": [],
   "agents": [
     {
       "agent": "ingest",
       "ok": true,
-      "duration_s": 0.151,
+      "duration_s": 0.393,
       "findings": 0,
       "error": "",
       "stats": {
         "dataset": "openstack",
         "rows": 6036,
         "unparsed_lines": 0,
-        "templater": "masking",
-        "unique_templates": 14,
+        "templater": "drain3",
+        "unique_templates": 12,
         "services": [
           "nova-api",
           "nova-compute",
@@ -23,13 +26,13 @@
           "2026-12-07 10:29:59.336000"
         ],
         "labelled_anomalous_rows": 1534,
-        "written_to": "data/processed/demo/events.parquet"
+        "written_to": "data\\processed\\synthetic\\events.parquet"
       }
     },
     {
       "agent": "metrics",
       "ok": true,
-      "duration_s": 1.188,
+      "duration_s": 0.72,
       "findings": 0,
       "error": "",
       "stats": {
@@ -42,7 +45,7 @@
     {
       "agent": "statistical",
       "ok": true,
-      "duration_s": 0.334,
+      "duration_s": 0.201,
       "findings": 86,
       "error": "",
       "stats": {
@@ -64,12 +67,12 @@
     {
       "agent": "ml",
       "ok": true,
-      "duration_s": 1.516,
-      "findings": 19,
+      "duration_s": 2.313,
+      "findings": 28,
       "error": "",
       "stats": {
-        "findings": 19,
-        "iforest_flagged": 13,
+        "findings": 28,
+        "iforest_flagged": 22,
         "lof_flagged": 6,
         "features_used": [
           "log_count",
@@ -95,41 +98,200 @@
     {
       "agent": "sequence",
       "ok": true,
-      "duration_s": 0.41,
-      "findings": 19,
+      "duration_s": 0.161,
+      "findings": 18,
       "error": "",
       "stats": {
-        "findings": 19,
+        "findings": 18,
         "first_seen_templates": 6,
         "rare_template_groups": 1,
-        "markov_surprises": 12
+        "markov_surprises": 11
       }
     },
     {
       "agent": "evidence",
       "ok": true,
-      "duration_s": 0.538,
-      "findings": 52,
+      "duration_s": 1.142,
+      "findings": 62,
       "error": "",
       "stats": {
-        "raw_findings": 124,
-        "consensus_findings": 52,
+        "raw_findings": 132,
+        "consensus_findings": 62,
         "min_votes": 1,
+        "weights_source": "measured-f1",
+        "weights": {
+          "zscore": 1.3446,
+          "mad": 0.5731,
+          "ewma_drift": 1.8183,
+          "iforest": 2.0,
+          "lof": 0.3486,
+          "first_seen_template": 0.3455,
+          "rare_template": 0.25,
+          "markov_surprise": 0.2961
+        },
         "by_severity": {
-          "HIGH": 34,
-          "MEDIUM": 12,
-          "CRITICAL": 3,
-          "LOW": 3
+          "HIGH": 39,
+          "LOW": 14,
+          "MEDIUM": 7,
+          "CRITICAL": 2
         }
+      }
+    },
+    {
+      "agent": "exploration",
+      "ok": true,
+      "duration_s": 1.852,
+      "findings": 0,
+      "error": "",
+      "stats": {
+        "parse_rate": 1.0,
+        "early_anomalies": 5,
+        "services": [
+          "nova-api",
+          "nova-compute",
+          "nova-scheduler"
+        ]
       }
     }
   ],
-  "total_findings": 52,
+  "total_findings": 62,
+  "insights": {
+    "total_findings": 62,
+    "by_severity": {
+      "CRITICAL": 2,
+      "HIGH": 39,
+      "MEDIUM": 7,
+      "LOW": 14
+    },
+    "top_anomalies": [
+      {
+        "finding_id": "cfb01bd354a7",
+        "service": "nova-api",
+        "window_start": "2026-12-07 09:23:00",
+        "window_end": "2026-12-07 09:24:00",
+        "severity": "CRITICAL",
+        "score": 0.899,
+        "title": "nova-api: 2 independent detector(s) flagged this window - nova-api looks structurally abnormal (driver: log_count)",
+        "detectors": [
+          "iforest",
+          "lof"
+        ],
+        "metric": "log_count",
+        "observed": 70.0,
+        "baseline": 17.7778,
+        "sample_line": "10.11.10.1 \"GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/flavors/detail HTTP/1.1\" status: 200 len: 1215 time: 0.112"
+      },
+      {
+        "finding_id": "859a8f9a7bd4",
+        "service": "nova-compute",
+        "window_start": "2026-12-07 09:20:00",
+        "window_end": "2026-12-07 09:21:00",
+        "severity": "CRITICAL",
+        "score": 0.892,
+        "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute is a local density outlier",
+        "detectors": [
+          "iforest",
+          "lof"
+        ],
+        "metric": "log_count",
+        "observed": 51.0,
+        "baseline": 17.7778,
+        "sample_line": "Final resource view: name=compute-4 phys_ram=64409MB used_ram=2560MB"
+      },
+      {
+        "finding_id": "a8ad8a97d5c9",
+        "service": "nova-compute",
+        "window_start": "2026-12-07 09:43:00",
+        "window_end": "2026-12-07 09:44:00",
+        "severity": "HIGH",
+        "score": 0.85,
+        "title": "nova-compute: 3 independent detector(s) flagged this window - error volume on nova-compute is 6.8 sigma above its baseline",
+        "detectors": [
+          "ewma_drift_error_rate",
+          "first_seen_template",
+          "zscore_error_count",
+          "zscore_error_rate",
+          "zscore_new_template_count"
+        ],
+        "metric": "error_count",
+        "observed": 4.0,
+        "baseline": 0.1333,
+        "sample_line": "[instance: 840d013b-4ac3-5cb4-e821-c0ecf0272395] Claim unsuccessful: free ram 512MB < requested 2048MB"
+      },
+      {
+        "finding_id": "b57f29c5b889",
+        "service": "nova-compute",
+        "window_start": "2026-12-07 09:58:00",
+        "window_end": "2026-12-07 09:59:00",
+        "severity": "HIGH",
+        "score": 0.847,
+        "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: error_count)",
+        "detectors": [
+          "iforest",
+          "mad_error_count",
+          "mad_log_count",
+          "mad_new_template_count"
+        ],
+        "metric": "error_count",
+        "observed": 33.0,
+        "baseline": 0.0,
+        "sample_line": "[instance: 223e25db-e42d-354e-cb93-7ffaab4e9e5c] Claim unsuccessful: free ram 512MB < requested 2048MB"
+      },
+      {
+        "finding_id": "e2a8016174d8",
+        "service": "nova-compute",
+        "window_start": "2026-12-07 10:27:00",
+        "window_end": "2026-12-07 10:28:00",
+        "severity": "HIGH",
+        "score": 0.846,
+        "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: error_count)",
+        "detectors": [
+          "iforest",
+          "markov_surprise"
+        ],
+        "metric": "error_count",
+        "observed": 37.0,
+        "baseline": 0.0,
+        "sample_line": "[instance: 8cacc966-c34c-a35f-afc6-b78a0e8d111c] Claim unsuccessful: free ram 512MB < requested 2048MB"
+      }
+    ],
+    "affected_services": [
+      {
+        "service": "nova-api",
+        "findings": 16,
+        "max_score": 0.899,
+        "first_window": "2026-12-07 09:20:00",
+        "last_window": "2026-12-07 10:29:00",
+        "by_severity": {
+          "HIGH": 4,
+          "LOW": 6,
+          "CRITICAL": 1,
+          "MEDIUM": 5
+        }
+      },
+      {
+        "service": "nova-compute",
+        "findings": 46,
+        "max_score": 0.892,
+        "first_window": "2026-12-07 09:20:00",
+        "last_window": "2026-12-07 10:29:00",
+        "by_severity": {
+          "CRITICAL": 1,
+          "LOW": 8,
+          "HIGH": 35,
+          "MEDIUM": 2
+        }
+      }
+    ]
+  },
   "context_keys": [
+    "agent_stats",
     "anomaly_labels_path",
+    "consensus_weights",
     "dataset",
     "events",
     "events_path",
+    "exploration",
     "features",
     "findings",
     "findings_ml",
@@ -140,5 +302,39 @@
     "limit",
     "log_paths",
     "window"
-  ]
+  ],
+  "consensus_weights": {
+    "weights": {
+      "zscore": 1.3446,
+      "mad": 0.5731,
+      "ewma_drift": 1.8183,
+      "iforest": 2.0,
+      "lof": 0.3486,
+      "first_seen_template": 0.3455,
+      "rare_template": 0.25,
+      "markov_surprise": 0.2961
+    },
+    "source": "measured-f1",
+    "file": "reports\\calibration\\detector_f1.json",
+    "calibration_set": [
+      "gradual_errors",
+      "saturation",
+      "cascade",
+      "latency_spike",
+      "benign_spike"
+    ],
+    "window": "1min",
+    "rule": "clip(F1_family / mean(positive F1), 0.25, 2.0)",
+    "family_f1": {
+      "ewma_drift": 0.4115,
+      "first_seen_template": 0.0782,
+      "iforest": 0.7035,
+      "lof": 0.0789,
+      "mad": 0.1297,
+      "markov_surprise": 0.067,
+      "rare_template": 0.0374,
+      "zscore": 0.3043
+    },
+    "handset_fallback_families": []
+  }
 }
