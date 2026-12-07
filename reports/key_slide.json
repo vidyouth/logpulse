@@ -1,0 +1,58 @@
+{
+  "synthetic": {
+    "run_dir": "data\\processed\\synthetic",
+    "ensemble": {
+      "precision": 0.6935,
+      "recall": 1.0,
+      "f1": 0.819
+    },
+    "best_single_detector": {
+      "name": "iforest",
+      "f1": 0.6552
+    },
+    "ensemble_beats_best_single": true,
+    "f1_gain_over_best_single": 0.1639,
+    "lead_time_minutes": 21.13,
+    "lead_time_note": "",
+    "benign_spikes_suppressed": 18,
+    "labelled_windows": 270,
+    "anomalous_windows": 49,
+    "weights_source": "measured-f1",
+    "weights_calibration_set": [
+      "gradual_errors",
+      "saturation",
+      "cascade",
+      "latency_spike",
+      "benign_spike"
+    ],
+    "degraded_run": false
+  },
+  "openstack": {
+    "run_dir": "data\\processed\\openstack",
+    "ensemble": {
+      "precision": 0.0224,
+      "recall": 0.0365,
+      "f1": 0.0278
+    },
+    "best_single_detector": {
+      "name": "lof",
+      "f1": 0.0336
+    },
+    "ensemble_beats_best_single": false,
+    "f1_gain_over_best_single": -0.0058,
+    "lead_time_minutes": -3.98,
+    "lead_time_note": "",
+    "benign_spikes_suppressed": 3,
+    "labelled_windows": 4137,
+    "anomalous_windows": 343,
+    "weights_source": "measured-f1",
+    "weights_calibration_set": [
+      "gradual_errors",
+      "saturation",
+      "cascade",
+      "latency_spike",
+      "benign_spike"
+    ],
+    "degraded_run": false
+  }
+}

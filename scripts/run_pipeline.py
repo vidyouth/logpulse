@@ -74,6 +74,12 @@ def main() -> int:
         help="path prefix for the exploration report (writes <prefix>.md and "
         "<prefix>.json). Default: <out>/exploration",
     )
+    ap.add_argument(
+        "--weights",
+        default=None,
+        help="path to a detector_f1.json calibration file, or 'handset'. "
+        "Default: reports/calibration/detector_f1.json if it exists",
+    )
     ap.add_argument("--no-eval", action="store_true", help="skip the metrics report")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
@@ -94,7 +100,7 @@ def main() -> int:
     out_dir = Path(args.out)
     pipeline = build_day1_pipeline(
         ml={"contamination": args.contamination},
-        evidence={"min_votes": args.min_votes},
+        evidence={"min_votes": args.min_votes, "weights_path": args.weights},
     )
 
     ctx = {
@@ -145,6 +151,7 @@ def main() -> int:
             window=args.window,
             raw_findings=ctx.get("findings_raw_enriched") or ctx.get("findings_raw"),
         )
+        metrics["consensus_weights"] = ctx.get("consensus_weights")
         (out_dir / "metrics.json").write_text(
             json.dumps(metrics, indent=2, default=str)
         )

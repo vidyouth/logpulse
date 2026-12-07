@@ -7,6 +7,7 @@ timing, and failure isolation so one broken agent cannot sink the demo.
 Detector agents can run concurrently because they only read `features`/`events`
 and write their own findings list.
 """
+
 from __future__ import annotations
 
 import json
@@ -61,33 +62,51 @@ class PipelineReport:
         fs = sorted(self.findings, key=lambda f: (-f.score, f.window_start))
         services: dict[str, dict[str, Any]] = {}
         for f in sorted(self.findings, key=lambda f: f.window_start):
-            s = services.setdefault(f.service, {
-                "service": f.service, "findings": 0, "max_score": 0.0,
-                "first_window": str(f.window_start), "last_window": str(f.window_start),
-                "by_severity": {},
-            })
+            s = services.setdefault(
+                f.service,
+                {
+                    "service": f.service,
+                    "findings": 0,
+                    "max_score": 0.0,
+                    "first_window": str(f.window_start),
+                    "last_window": str(f.window_start),
+                    "by_severity": {},
+                },
+            )
             s["findings"] += 1
             s["max_score"] = round(max(s["max_score"], f.score), 3)
             s["last_window"] = str(f.window_start)
             s["by_severity"][f.severity] = s["by_severity"].get(f.severity, 0) + 1
         return {
             "total_findings": len(fs),
-            "by_severity": {k: sum(1 for f in fs if f.severity == k)
-                            for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW")},
+            "by_severity": {
+                k: sum(1 for f in fs if f.severity == k)
+                for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW")
+            },
             "top_anomalies": [
                 {
-                    "finding_id": f.finding_id, "service": f.service,
-                    "window_start": str(f.window_start), "window_end": str(f.window_end),
-                    "severity": f.severity, "score": round(f.score, 3), "title": f.title,
+                    "finding_id": f.finding_id,
+                    "service": f.service,
+                    "window_start": str(f.window_start),
+                    "window_end": str(f.window_end),
+                    "severity": f.severity,
+                    "score": round(f.score, 3),
+                    "title": f.title,
                     "detectors": f.evidence.extra.get("voting_detectors", [f.detector]),
                     "metric": f.evidence.metric,
                     "observed": round(float(f.evidence.observed), 4),
                     "baseline": round(float(f.evidence.baseline), 4),
-                    "sample_line": (f.evidence.sample_lines[0][:240] if f.evidence.sample_lines else ""),
+                    "sample_line": (
+                        f.evidence.sample_lines[0][:240]
+                        if f.evidence.sample_lines
+                        else ""
+                    ),
                 }
                 for f in fs[:top]
             ],
-            "affected_services": sorted(services.values(), key=lambda s: -s["max_score"]),
+            "affected_services": sorted(
+                services.values(), key=lambda s: -s["max_score"]
+            ),
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -116,14 +135,20 @@ class PipelineReport:
         lines = ["", "=" * 72, "LogPulse pipeline report", "=" * 72]
         for r in self.results:
             flag = "ok " if r.ok else "FAIL"
-            lines.append(f"[{flag}] {r.agent:<12} {r.duration_s:6.2f}s  findings={len(r.findings):<5} {r.error}")
+            lines.append(
+                f"[{flag}] {r.agent:<12} {r.duration_s:6.2f}s  findings={len(r.findings):<5} {r.error}"
+            )
             for k, v in r.stats.items():
                 if isinstance(v, (list, dict)) and len(str(v)) > 160:
                     v = str(v)[:157] + "..."
                 lines.append(f"        {k}: {v}")
         lines.append("-" * 72)
         if self.failed_agents:
-            mode = "CRITICAL FAILURE" if self.critical_failure else "DEGRADED RUN (completed without them)"
+            mode = (
+                "CRITICAL FAILURE"
+                if self.critical_failure
+                else "DEGRADED RUN (completed without them)"
+            )
             lines.append(f"{mode}: failed agents = {self.failed_agents}")
         lines.append(f"total consensus findings: {len(self.findings)}")
         lines.append("=" * 72)
@@ -134,7 +159,9 @@ class Orchestrator:
     """Run a list of agents. Agents whose `provides` start with 'findings_'
     are treated as detectors and may run in parallel."""
 
-    def __init__(self, agents: Sequence[Agent], *, parallel_detectors: bool = True) -> None:
+    def __init__(
+        self, agents: Sequence[Agent], *, parallel_detectors: bool = True
+    ) -> None:
         self.agents = list(agents)
         self.parallel_detectors = parallel_detectors
 
@@ -197,6 +224,7 @@ class Orchestrator:
 # default Day 1 pipeline
 # ---------------------------------------------------------------------------
 
+
 def build_day1_pipeline(**config: Any) -> Orchestrator:
     from .agents.evidence_agent import EvidenceAgent
     from .agents.exploration_agent import ExplorationAgent
@@ -219,7 +247,9 @@ def build_day1_pipeline(**config: Any) -> Orchestrator:
     )
 
 
-def save_outputs(report: PipelineReport, ctx: dict[str, Any], out_dir: str | Path) -> dict[str, str]:
+def save_outputs(
+    report: PipelineReport, ctx: dict[str, Any], out_dir: str | Path
+) -> dict[str, str]:
     """Write everything the dashboard and the evaluator need."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -245,6 +275,12 @@ def save_outputs(report: PipelineReport, ctx: dict[str, Any], out_dir: str | Pat
         feats.to_parquet(out / "features.parquet", index=False)
         written["features"] = str(out / "features.parquet")
 
-    (out / "pipeline_report.json").write_text(json.dumps(report.to_dict(), indent=2, default=str))
+    payload = report.to_dict()
+    payload["consensus_weights"] = ctx.get(
+        "consensus_weights"
+    )  # which weights, and where from
+    (out / "pipeline_report.json").write_text(
+        json.dumps(payload, indent=2, default=str)
+    )
     written["report"] = str(out / "pipeline_report.json")
     return written

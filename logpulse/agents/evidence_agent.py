@@ -19,10 +19,13 @@ from typing import Any, Sequence
 
 import pandas as pd
 
+from ..calibration import resolve_weights
 from ..contracts import Evidence, Finding, score_to_severity
 from .base import Agent, AgentResult
 
-# How much each detector family is trusted in the consensus vote.
+# Hand-set FALLBACK trust per detector family. The real run derives weights from
+# measured per-detector F1 (see logpulse/calibration.py); these are only used when
+# no calibration file exists, and they define which family names exist.
 DETECTOR_WEIGHTS: dict[str, float] = {
     "zscore": 1.0,
     "mad": 1.0,
@@ -89,8 +92,29 @@ def attach_evidence(
     return finding
 
 
-def ensemble(findings: Sequence[Finding], *, min_votes: int = 1) -> list[Finding]:
-    """Merge findings on the same (service, window) into consensus findings."""
+def ensemble(
+    findings: Sequence[Finding],
+    *,
+    min_votes: int = 1,
+    weights: dict[str, float] | None = None,
+    absolute_trust: bool = False,
+    solo_cap: float | None = None,
+) -> list[Finding]:
+    """Merge findings on the same (service, window) into consensus findings.
+
+    `weights` maps detector family -> trust. Omitted, the hand-set fallback is
+    used, so existing callers and tests behave exactly as before.
+
+    absolute_trust: a weighted *average* divides the weight out, so a lone
+        detector scores the same whether it is trusted 0.25x or 2x - the weight
+        only mattered when detectors co-fired. With absolute_trust the
+        denominator is max(sum of weights, 1.0), so a low-trust lone detector is
+        actually discounted.
+    solo_cap: findings backed by a single detector family are capped at this
+        score. One family alone is a lead, not a verdict; HIGH needs two
+        independent families to agree.
+    """
+    w = weights if weights is not None else DETECTOR_WEIGHTS
     buckets: dict[tuple[str, Any], list[Finding]] = defaultdict(list)
     for f in findings:
         buckets[(f.service, f.window_start)].append(f)
@@ -101,14 +125,16 @@ def ensemble(findings: Sequence[Finding], *, min_votes: int = 1) -> list[Finding
         if len(families) < min_votes:
             continue
 
-        weight_sum = sum(DETECTOR_WEIGHTS.get(detector_family(f.detector), 1.0) for f in group)
-        weighted = sum(
-            f.score * DETECTOR_WEIGHTS.get(detector_family(f.detector), 1.0) for f in group
-        ) / max(weight_sum, 1e-9)
+        weight_sum = sum(w.get(detector_family(f.detector), 1.0) for f in group)
+        weighted = sum(f.score * w.get(detector_family(f.detector), 1.0) for f in group) / max(
+            max(weight_sum, 1.0) if absolute_trust else weight_sum, 1e-9
+        )
 
         # agreement bonus: independent detectors agreeing is strong evidence
         agreement = min(len(families) / 3.0, 1.0)
         score = min(1.0, 0.70 * weighted + 0.30 * agreement)
+        if solo_cap is not None and len(families) == 1:
+            score = min(score, solo_cap)
 
         best = max(group, key=lambda f: f.score)
         combined = Evidence(
@@ -159,11 +185,23 @@ class EvidenceAgent(Agent):
         min_votes = self.config.get("min_votes", 1)
 
         enriched = [attach_evidence(f, events) for f in raw]
-        consensus = ensemble(enriched, min_votes=min_votes)
+        weights, provenance = resolve_weights(
+            DETECTOR_WEIGHTS, self.config.get("weights_path")
+        )
+        consensus = ensemble(
+            enriched,
+            min_votes=min_votes,
+            weights=weights,
+            # on by default in the run: otherwise the measured weights cancel out
+            # for single-detector findings (measured: see HANDOFF.md)
+            absolute_trust=self.config.get("absolute_trust", True),
+            solo_cap=self.config.get("solo_cap"),
+        )
         consensus = [attach_evidence(f, events) for f in consensus]
 
         ctx["findings_raw_enriched"] = enriched
         ctx["findings"] = consensus
+        ctx["consensus_weights"] = {"weights": weights, **provenance}
         return AgentResult(
             agent=self.name,
             findings=consensus,
@@ -171,6 +209,8 @@ class EvidenceAgent(Agent):
                 "raw_findings": len(raw),
                 "consensus_findings": len(consensus),
                 "min_votes": min_votes,
+                "weights_source": provenance["source"],
+                "weights": weights,
                 "by_severity": pd.Series([f.severity for f in consensus]).value_counts().to_dict()
                 if consensus else {},
             },

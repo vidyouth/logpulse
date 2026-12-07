@@ -263,7 +263,7 @@
       "finding_id": "db8120e568f0",
       "service": "nova-compute",
       "window_start": "2017-05-14 21:07:00",
-      "score": 0.672,
+      "score": 0.744,
       "severity": "HIGH",
       "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: log_count_zscore)",
       "detectors": [
@@ -289,7 +289,7 @@
       "finding_id": "2235ada7068d",
       "service": "nova-compute",
       "window_start": "2017-05-14 21:08:00",
-      "score": 0.67,
+      "score": 0.739,
       "severity": "HIGH",
       "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: log_count_zscore)",
       "detectors": [
@@ -315,7 +315,7 @@
       "finding_id": "b88c4694e80a",
       "service": "nova-compute",
       "window_start": "2017-05-14 21:43:00",
-      "score": 0.707,
+      "score": 0.794,
       "severity": "HIGH",
       "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: inter_arrival_std)",
       "detectors": [
@@ -363,5 +363,5 @@
       "window_rows": 50
     }
   ],
-  "pipeline_runtime_s": 56.31
+  "pipeline_runtime_s": 50.44
 }
