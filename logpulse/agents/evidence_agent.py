@@ -80,6 +80,16 @@ def attach_evidence(
     if not ev.affected_nodes:
         ev.affected_nodes = sorted({str(n) for n in pick["node"].unique() if n})[:10]
 
+    # Why: a node list hides concentration; ranking racks by share of the window's
+    # evidence lines names the likely physical cause. BGL-shaped node ids only
+    # (R<rack>-...); inert for datasets without them.
+    racks = pick["node"].astype(str).str.extract(r"^(R\d+)-", expand=False).dropna()
+    if not racks.empty:
+        ev.extra.setdefault(
+            "implicated_racks",
+            [{"rack": str(r), "lines": int(c)} for r, c in racks.value_counts().head(3).items()],
+        )
+
     ev.extra.setdefault("window_log_count", int(len(window)))
     ev.extra.setdefault("window_error_count", int(len(errors)))
     ev.extra.setdefault(
