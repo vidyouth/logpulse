@@ -1,0 +1,410 @@
+{
+  "dataset": "bgl",
+  "formats": {
+    "format": "<alert-or-dash> <epoch> <date> <node> <timestamp> <node> <type> <component> <LEVEL> <message>",
+    "sources": "Blue Gene/L supercomputer RAS log (loghub BGL)",
+    "label_scheme": "first token is '-' for normal lines, an alert category for anomalous lines"
+  },
+  "sources": {
+    "BGL.log": {
+      "lines": 1500000,
+      "first": "2005-06-03 15:42:50.363779",
+      "last": "2005-07-04 07:34:20.519330"
+    }
+  },
+  "volume": {
+    "lines_parsed": 1500000,
+    "lines_unparsed": 0,
+    "parse_rate": 1.0,
+    "time_range": [
+      "2005-06-03 15:42:50.363779",
+      "2005-07-04 07:34:20.519330"
+    ],
+    "templater": "drain3",
+    "unique_templates": 264,
+    "distinct_components": 9,
+    "distinct_nodes": 34098
+  },
+  "services": {
+    "APP": {
+      "lines": 13953,
+      "errors": 13953,
+      "warnings": 0,
+      "error_rate": 1.0,
+      "windows": 48,
+      "baseline_error_rate_median_window": 1.0
+    },
+    "BGLMASTER": {
+      "lines": 3,
+      "errors": 1,
+      "warnings": 0,
+      "error_rate": 0.333333,
+      "windows": 2,
+      "baseline_error_rate_median_window": 0.5
+    },
+    "CMCS": {
+      "lines": 12,
+      "errors": 0,
+      "warnings": 0,
+      "error_rate": 0.0,
+      "windows": 4,
+      "baseline_error_rate_median_window": 0.0
+    },
+    "DISCOVERY": {
+      "lines": 10593,
+      "errors": 6039,
+      "warnings": 3746,
+      "error_rate": 0.570093,
+      "windows": 25,
+      "baseline_error_rate_median_window": 0.56
+    },
+    "FATAL": {
+      "lines": 25,
+      "errors": 0,
+      "warnings": 0,
+      "error_rate": 0.0,
+      "windows": 21,
+      "baseline_error_rate_median_window": 0.0
+    },
+    "HARDWARE": {
+      "lines": 1145,
+      "errors": 67,
+      "warnings": 1078,
+      "error_rate": 0.058515,
+      "windows": 23,
+      "baseline_error_rate_median_window": 0.0
+    },
+    "KERNEL": {
+      "lines": 1473957,
+      "errors": 535763,
+      "warnings": 0,
+      "error_rate": 0.363486,
+      "windows": 502,
+      "baseline_error_rate_median_window": 0.0
+    },
+    "LINKCARD": {
+      "lines": 294,
+      "errors": 24,
+      "warnings": 0,
+      "error_rate": 0.081633,
+      "windows": 146,
+      "baseline_error_rate_median_window": 0.0
+    },
+    "MMCS": {
+      "lines": 18,
+      "errors": 0,
+      "warnings": 0,
+      "error_rate": 0.0,
+      "windows": 7,
+      "baseline_error_rate_median_window": 0.0
+    }
+  },
+  "top_components": {
+    "RAS.KERNEL": 1473957,
+    "RAS.APP": 13953,
+    "NULL.DISCOVERY": 10593,
+    "NULL.HARDWARE": 1145,
+    "RAS.LINKCARD": 294,
+    "KERNEL.FATAL": 25,
+    "RAS.MMCS": 18,
+    "NULL.CMCS": 12,
+    "RAS.BGLMASTER": 3
+  },
+  "levels": {
+    "INFO": 939304,
+    "FATAL": 549740,
+    "WARNING": 4824,
+    "SEVERE": 3122,
+    "ERROR": 2984,
+    "KILL": 25,
+    "FAILURE": 1
+  },
+  "top_templates_overall": [
+    {
+      "template_id": "E3",
+      "count": 579475,
+      "template": "generating core.<NUM>"
+    },
+    {
+      "template_id": "E11",
+      "count": 182860,
+      "template": "<NUM> double-hummer alignment exceptions"
+    },
+    {
+      "template_id": "E18",
+      "count": 152659,
+      "template": "data TLB error interrupt"
+    },
+    {
+      "template_id": "E1",
+      "count": 64927,
+      "template": "instruction cache parity error corrected"
+    },
+    {
+      "template_id": "E156",
+      "count": 63490,
+      "template": "data storage interrupt"
+    },
+    {
+      "template_id": "E159",
+      "count": 57775,
+      "template": "program interrupt: illegal instruction......<NUM>"
+    },
+    {
+      "template_id": "E19",
+      "count": 50883,
+      "template": "instruction address: <HEX>"
+    },
+    {
+      "template_id": "E6",
+      "count": 36217,
+      "template": "CE sym <NUM>, at <HEX>, mask <HEX>"
+    },
+    {
+      "template_id": "E162",
+      "count": 19614,
+      "template": "data store interrupt caused by dcbf.........<NUM>"
+    },
+    {
+      "template_id": "E157",
+      "count": 17999,
+      "template": "exception syndrome register: <HEX>"
+    }
+  ],
+  "top_templates_errors": [
+    {
+      "template_id": "E18",
+      "count": 152659,
+      "template": "data TLB error interrupt"
+    },
+    {
+      "template_id": "E156",
+      "count": 63488,
+      "template": "data storage interrupt"
+    },
+    {
+      "template_id": "E19",
+      "count": 47219,
+      "template": "instruction address: <HEX>"
+    },
+    {
+      "template_id": "E159",
+      "count": 40966,
+      "template": "program interrupt: illegal instruction......<NUM>"
+    },
+    {
+      "template_id": "E57",
+      "count": 14426,
+      "template": "data address: <HEX>"
+    },
+    {
+      "template_id": "E157",
+      "count": 14337,
+      "template": "exception syndrome register: <HEX>"
+    },
+    {
+      "template_id": "E158",
+      "count": 14337,
+      "template": "machine check: i-fetch......................<NUM>"
+    },
+    {
+      "template_id": "E35",
+      "count": 12516,
+      "template": "floating pt ex mode <NUM> enable......<NUM>"
+    },
+    {
+      "template_id": "E162",
+      "count": 12290,
+      "template": "data store interrupt caused by dcbf.........<NUM>"
+    },
+    {
+      "template_id": "E20",
+      "count": 6275,
+      "template": "machine check interrupt"
+    }
+  ],
+  "patterns": {
+    "restart_or_reboot": {
+      "lines": 108,
+      "by_service": {
+        "HARDWARE": 103,
+        "MMCS": 5
+      }
+    },
+    "timeout": {
+      "lines": 55,
+      "by_service": {
+        "DISCOVERY": 52,
+        "KERNEL": 3
+      }
+    },
+    "retry": {
+      "lines": 0,
+      "by_service": {}
+    },
+    "connection_problem": {
+      "lines": 0,
+      "by_service": {}
+    },
+    "unavailable": {
+      "lines": 0,
+      "by_service": {}
+    },
+    "slow_requests": {
+      "threshold_seconds": 1.0,
+      "requests_with_latency_field": 0,
+      "lines": 0,
+      "p50_s": null,
+      "p99_s": null,
+      "max_s": null
+    }
+  },
+  "labels": {
+    "parser_labels": {
+      "0": 1274306,
+      "1": 225694
+    },
+    "by_source_file": {
+      "BGL.log": {
+        "0": 1274306,
+        "1": 225694
+      }
+    }
+  },
+  "early_anomalies": [
+    {
+      "finding_id": "62ffca2690e6",
+      "service": "KERNEL",
+      "window_start": "2005-06-05 00:00:00",
+      "score": 0.893,
+      "severity": "CRITICAL",
+      "title": "KERNEL: 2 independent detector(s) flagged this window - log volume on KERNEL is 344.7 sigma above its baseline",
+      "detectors": [
+        "mad_log_count",
+        "zscore_log_count"
+      ],
+      "metric": "log_count",
+      "observed": 12289.0,
+      "baseline": 25.0,
+      "sample_lines": [
+        "data TLB error interrupt",
+        "data TLB error interrupt",
+        "data TLB error interrupt"
+      ],
+      "top_templates": [
+        "data TLB error interrupt",
+        "instruction address: <HEX>"
+      ],
+      "window_rows_labelled_anomalous": 205,
+      "window_rows": 12289
+    },
+    {
+      "finding_id": "92d561a4251c",
+      "service": "KERNEL",
+      "window_start": "2005-06-05 01:00:00",
+      "score": 0.997,
+      "severity": "CRITICAL",
+      "title": "KERNEL: 3 independent detector(s) flagged this window - log volume on KERNEL is 120.5 sigma above its baseline",
+      "detectors": [
+        "mad_log_count",
+        "markov_surprise",
+        "zscore_error_rate"
+      ],
+      "metric": "log_count",
+      "observed": 4311.0,
+      "baseline": 25.0,
+      "sample_lines": [
+        "data TLB error interrupt",
+        "data TLB error interrupt",
+        "data TLB error interrupt"
+      ],
+      "top_templates": [
+        "data TLB error interrupt",
+        "machine check <*>"
+      ],
+      "window_rows_labelled_anomalous": 51,
+      "window_rows": 4311
+    },
+    {
+      "finding_id": "43a509df0fee",
+      "service": "KERNEL",
+      "window_start": "2005-06-05 04:00:00",
+      "score": 0.9,
+      "severity": "CRITICAL",
+      "title": "KERNEL: 2 independent detector(s) flagged this window - error volume on KERNEL is 7.1 sigma above its baseline",
+      "detectors": [
+        "mad_log_count",
+        "zscore_error_count",
+        "zscore_error_rate"
+      ],
+      "metric": "error_count",
+      "observed": 342.0,
+      "baseline": 13.087,
+      "sample_lines": [
+        "data TLB error interrupt",
+        "data TLB error interrupt",
+        "data TLB error interrupt"
+      ],
+      "top_templates": [
+        "floating pt ex mode <NUM> enable......<NUM>",
+        "guaranteed <*> cache block <*>"
+      ],
+      "window_rows_labelled_anomalous": 18,
+      "window_rows": 845
+    },
+    {
+      "finding_id": "04a2d16b87a0",
+      "service": "KERNEL",
+      "window_start": "2005-06-05 05:00:00",
+      "score": 0.7,
+      "severity": "HIGH",
+      "title": "KERNEL: 2 independent detector(s) flagged this window - log volume on KERNEL is 310.6 sigma above its baseline",
+      "detectors": [
+        "mad_log_count",
+        "zscore_log_count"
+      ],
+      "metric": "log_count",
+      "observed": 13384.0,
+      "baseline": 30.0,
+      "sample_lines": [
+        "data TLB error interrupt",
+        "data TLB error interrupt",
+        "data TLB error interrupt"
+      ],
+      "top_templates": [
+        "floating pt ex mode <NUM> enable......<NUM>",
+        "guaranteed <*> cache block <*>"
+      ],
+      "window_rows_labelled_anomalous": 8,
+      "window_rows": 13384
+    },
+    {
+      "finding_id": "0c2a3362793f",
+      "service": "KERNEL",
+      "window_start": "2005-06-05 06:00:00",
+      "score": 0.77,
+      "severity": "HIGH",
+      "title": "KERNEL: 3 independent detector(s) flagged this window - log volume on KERNEL is 291.0 sigma above its baseline",
+      "detectors": [
+        "mad_log_count",
+        "rare_template",
+        "zscore_error_count"
+      ],
+      "metric": "log_count",
+      "observed": 14703.0,
+      "baseline": 35.0,
+      "sample_lines": [
+        "data TLB error interrupt",
+        "instruction address: 0x0000df30",
+        "data address: 0x3f435068"
+      ],
+      "top_templates": [
+        "floating pt ex mode <NUM> enable......<NUM>",
+        "guaranteed <*> cache block <*>"
+      ],
+      "window_rows_labelled_anomalous": 16,
+      "window_rows": 14703
+    }
+  ],
+  "pipeline_runtime_s": 125.24
+}

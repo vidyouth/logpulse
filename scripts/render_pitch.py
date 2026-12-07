@@ -26,6 +26,7 @@ SOURCES = {
     / "reports"
     / "calibration"
     / "detector_f1.json",  # python -m sim.calibrate
+    "bgl": ROOT / "reports" / "bgl_exploration.json",  # ExplorationAgent, real BGL (1.5M-line subset)
     "syn": ROOT / "demo" / "metrics.json",  # demo run = planted synthetic
     "synrep": ROOT / "demo" / "pipeline_report.json",
 }

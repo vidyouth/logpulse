@@ -1,6 +1,6 @@
 # demo/ - a committed known-good run
 
-A complete pipeline run (synthetic data, planted failure (scripts/make_synthetic.py)), committed so the dashboard works
+A complete pipeline run (real BGL, first 1,500,000 lines, 1h windows), committed so the dashboard works
 the moment you clone, with nothing installed and no dataset downloaded:
 
 ```bash
@@ -22,12 +22,12 @@ by hand** - they are read from `metrics.json` and `pipeline_report.json` next to
 
 | metric | value | source |
 |---|---|---|
-| precision | 0.694 | metrics.json `overall.precision` |
-| recall | 1.000 | metrics.json `overall.recall` |
-| F1 | 0.819 | metrics.json `overall.f1` |
-| lead time before first labelled failure | 21.13 min | metrics.json `lead_time.lead_time_minutes` |
-| benign traffic spikes suppressed | 18 | pipeline_report.json statistical `benign_spikes_suppressed` |
-| best single detector F1 | 0.655 (`iforest`) | metrics.json `per_detector` |
+| precision | 0.473 | metrics.json `overall.precision` |
+| recall | 0.833 | metrics.json `overall.recall` |
+| F1 | 0.603 | metrics.json `overall.f1` |
+| lead time before first labelled failure | -1415.46 min | metrics.json `lead_time.lead_time_minutes` |
+| benign traffic spikes suppressed | 100 | pipeline_report.json statistical `benign_spikes_suppressed` |
+| best single detector F1 | 0.542 (`mad_log_count`) | metrics.json `per_detector` |
 | ensemble beats best single detector | yes | computed |
 | consensus weights | measured-f1, calibrated on gradual_errors, saturation, cascade, latency_spike, benign_spike | metrics.json `consensus_weights` |
 

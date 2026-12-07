@@ -2,6 +2,7 @@
 
 | dataset | ensemble F1 | best single detector | beats it? | lead time (min) | benign spikes suppressed | weights |
 |---|---|---|---|---|---|---|
+| bgl | 0.603 | mad_log_count 0.542 | YES | -1415.46 | 100 | measured-f1 |
 | synthetic | 0.819 | iforest 0.655 | YES | 21.13 | 18 | measured-f1 |
 | openstack | 0.028 | lof 0.034 | NO | -3.98 | 3 | measured-f1 |
 

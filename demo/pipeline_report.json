@@ -7,50 +7,56 @@
     {
       "agent": "ingest",
       "ok": true,
-      "duration_s": 0.393,
+      "duration_s": 51.369,
       "findings": 0,
       "error": "",
       "stats": {
-        "dataset": "openstack",
-        "rows": 6036,
+        "dataset": "bgl",
+        "rows": 1500000,
         "unparsed_lines": 0,
         "templater": "drain3",
-        "unique_templates": 12,
+        "unique_templates": 264,
         "services": [
-          "nova-api",
-          "nova-compute",
-          "nova-scheduler"
+          "APP",
+          "BGLMASTER",
+          "CMCS",
+          "DISCOVERY",
+          "FATAL",
+          "HARDWARE",
+          "KERNEL",
+          "LINKCARD",
+          "MMCS"
         ],
         "time_range": [
-          "2026-12-07 09:00:01.070000",
-          "2026-12-07 10:29:59.336000"
+          "2005-06-03 15:42:50.363779",
+          "2005-07-04 07:34:20.519330"
         ],
-        "labelled_anomalous_rows": 1534,
-        "written_to": "data\\processed\\synthetic\\events.parquet"
+        "labelled_anomalous_rows": 225694,
+        "written_to": "data\\processed\\bgl\\events.parquet"
       }
     },
     {
       "agent": "metrics",
       "ok": true,
-      "duration_s": 0.72,
+      "duration_s": 4.43,
       "findings": 0,
       "error": "",
       "stats": {
-        "window": "1min",
-        "rows": 270,
-        "services": 3,
-        "mean_error_rate": 0.1682006726458438
+        "window": "1h",
+        "rows": 778,
+        "services": 9,
+        "mean_error_rate": 0.12406577281371718
       }
     },
     {
       "agent": "statistical",
       "ok": true,
-      "duration_s": 0.201,
-      "findings": 86,
+      "duration_s": 1.073,
+      "findings": 208,
       "error": "",
       "stats": {
-        "findings": 86,
-        "benign_spikes_suppressed": 18,
+        "findings": 208,
+        "benign_spikes_suppressed": 100,
         "detectors": [
           "zscore_error_count",
           "mad_error_count",
@@ -67,13 +73,13 @@
     {
       "agent": "ml",
       "ok": true,
-      "duration_s": 2.313,
-      "findings": 28,
+      "duration_s": 4.983,
+      "findings": 38,
       "error": "",
       "stats": {
-        "findings": 28,
+        "findings": 38,
         "iforest_flagged": 22,
-        "lof_flagged": 6,
+        "lof_flagged": 16,
         "features_used": [
           "log_count",
           "error_count",
@@ -92,31 +98,31 @@
           "log_count_zscore",
           "error_count_zscore"
         ],
-        "trained_on_windows": 108
+        "trained_on_windows": 311
       }
     },
     {
       "agent": "sequence",
       "ok": true,
-      "duration_s": 0.161,
-      "findings": 18,
+      "duration_s": 3.304,
+      "findings": 237,
       "error": "",
       "stats": {
-        "findings": 18,
-        "first_seen_templates": 6,
-        "rare_template_groups": 1,
-        "markov_surprises": 11
+        "findings": 237,
+        "first_seen_templates": 122,
+        "rare_template_groups": 65,
+        "markov_surprises": 273
       }
     },
     {
       "agent": "evidence",
       "ok": true,
-      "duration_s": 1.142,
-      "findings": 62,
+      "duration_s": 55.41,
+      "findings": 148,
       "error": "",
       "stats": {
-        "raw_findings": 132,
-        "consensus_findings": 62,
+        "raw_findings": 483,
+        "consensus_findings": 148,
         "min_votes": 1,
         "weights_source": "measured-f1",
         "weights": {
@@ -130,156 +136,247 @@
           "markov_surprise": 0.2961
         },
         "by_severity": {
-          "HIGH": 39,
-          "LOW": 14,
-          "MEDIUM": 7,
-          "CRITICAL": 2
+          "HIGH": 42,
+          "CRITICAL": 38,
+          "LOW": 34,
+          "MEDIUM": 34
         }
       }
     },
     {
       "agent": "exploration",
       "ok": true,
-      "duration_s": 1.852,
+      "duration_s": 4.672,
       "findings": 0,
       "error": "",
       "stats": {
         "parse_rate": 1.0,
         "early_anomalies": 5,
         "services": [
-          "nova-api",
-          "nova-compute",
-          "nova-scheduler"
+          "APP",
+          "BGLMASTER",
+          "CMCS",
+          "DISCOVERY",
+          "FATAL",
+          "HARDWARE",
+          "KERNEL",
+          "LINKCARD",
+          "MMCS"
         ]
       }
     }
   ],
-  "total_findings": 62,
+  "total_findings": 148,
   "insights": {
-    "total_findings": 62,
+    "total_findings": 148,
     "by_severity": {
-      "CRITICAL": 2,
-      "HIGH": 39,
-      "MEDIUM": 7,
-      "LOW": 14
+      "CRITICAL": 38,
+      "HIGH": 42,
+      "MEDIUM": 34,
+      "LOW": 34
     },
     "top_anomalies": [
       {
-        "finding_id": "cfb01bd354a7",
-        "service": "nova-api",
-        "window_start": "2026-12-07 09:23:00",
-        "window_end": "2026-12-07 09:24:00",
+        "finding_id": "3ae2fee37c20",
+        "service": "DISCOVERY",
+        "window_start": "2005-06-28 09:00:00",
+        "window_end": "2005-06-28 10:00:00",
         "severity": "CRITICAL",
-        "score": 0.899,
-        "title": "nova-api: 2 independent detector(s) flagged this window - nova-api looks structurally abnormal (driver: log_count)",
-        "detectors": [
-          "iforest",
-          "lof"
-        ],
-        "metric": "log_count",
-        "observed": 70.0,
-        "baseline": 17.7778,
-        "sample_line": "10.11.10.1 \"GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/flavors/detail HTTP/1.1\" status: 200 len: 1215 time: 0.112"
-      },
-      {
-        "finding_id": "859a8f9a7bd4",
-        "service": "nova-compute",
-        "window_start": "2026-12-07 09:20:00",
-        "window_end": "2026-12-07 09:21:00",
-        "severity": "CRITICAL",
-        "score": 0.892,
-        "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute is a local density outlier",
-        "detectors": [
-          "iforest",
-          "lof"
-        ],
-        "metric": "log_count",
-        "observed": 51.0,
-        "baseline": 17.7778,
-        "sample_line": "Final resource view: name=compute-4 phys_ram=64409MB used_ram=2560MB"
-      },
-      {
-        "finding_id": "a8ad8a97d5c9",
-        "service": "nova-compute",
-        "window_start": "2026-12-07 09:43:00",
-        "window_end": "2026-12-07 09:44:00",
-        "severity": "HIGH",
-        "score": 0.85,
-        "title": "nova-compute: 3 independent detector(s) flagged this window - error volume on nova-compute is 6.8 sigma above its baseline",
-        "detectors": [
-          "ewma_drift_error_rate",
-          "first_seen_template",
-          "zscore_error_count",
-          "zscore_error_rate",
-          "zscore_new_template_count"
-        ],
-        "metric": "error_count",
-        "observed": 4.0,
-        "baseline": 0.1333,
-        "sample_line": "[instance: 840d013b-4ac3-5cb4-e821-c0ecf0272395] Claim unsuccessful: free ram 512MB < requested 2048MB"
-      },
-      {
-        "finding_id": "b57f29c5b889",
-        "service": "nova-compute",
-        "window_start": "2026-12-07 09:58:00",
-        "window_end": "2026-12-07 09:59:00",
-        "severity": "HIGH",
-        "score": 0.847,
-        "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: error_count)",
+        "score": 1.0,
+        "title": "DISCOVERY: 3 independent detector(s) flagged this window - error volume on DISCOVERY is 7.6 sigma above its baseline",
         "detectors": [
           "iforest",
           "mad_error_count",
           "mad_log_count",
-          "mad_new_template_count"
+          "mad_new_template_count",
+          "zscore_error_count",
+          "zscore_log_count"
         ],
         "metric": "error_count",
-        "observed": 33.0,
-        "baseline": 0.0,
-        "sample_line": "[instance: 223e25db-e42d-354e-cb93-7ffaab4e9e5c] Claim unsuccessful: free ram 512MB < requested 2048MB"
+        "observed": 1112.0,
+        "baseline": 98.75,
+        "sample_line": "Can not get assembly information for node card"
       },
       {
-        "finding_id": "e2a8016174d8",
-        "service": "nova-compute",
-        "window_start": "2026-12-07 10:27:00",
-        "window_end": "2026-12-07 10:28:00",
-        "severity": "HIGH",
-        "score": 0.846,
-        "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: error_count)",
+        "finding_id": "92d561a4251c",
+        "service": "KERNEL",
+        "window_start": "2005-06-05 01:00:00",
+        "window_end": "2005-06-05 02:00:00",
+        "severity": "CRITICAL",
+        "score": 0.997,
+        "title": "KERNEL: 3 independent detector(s) flagged this window - log volume on KERNEL is 120.5 sigma above its baseline",
+        "detectors": [
+          "mad_log_count",
+          "markov_surprise",
+          "zscore_error_rate"
+        ],
+        "metric": "log_count",
+        "observed": 4311.0,
+        "baseline": 25.0,
+        "sample_line": "data TLB error interrupt"
+      },
+      {
+        "finding_id": "bc9038761652",
+        "service": "KERNEL",
+        "window_start": "2005-06-05 08:00:00",
+        "window_end": "2005-06-05 09:00:00",
+        "severity": "CRITICAL",
+        "score": 0.991,
+        "title": "KERNEL: 3 independent detector(s) flagged this window - error volume on KERNEL is 15.3 sigma above its baseline",
         "detectors": [
           "iforest",
-          "markov_surprise"
+          "mad_log_count",
+          "zscore_error_count"
         ],
         "metric": "error_count",
-        "observed": 37.0,
-        "baseline": 0.0,
-        "sample_line": "[instance: 8cacc966-c34c-a35f-afc6-b78a0e8d111c] Claim unsuccessful: free ram 512MB < requested 2048MB"
+        "observed": 2188.0,
+        "baseline": 61.7037,
+        "sample_line": "data TLB error interrupt"
+      },
+      {
+        "finding_id": "ee8e7c5af89b",
+        "service": "KERNEL",
+        "window_start": "2005-06-13 17:00:00",
+        "window_end": "2005-06-13 18:00:00",
+        "severity": "CRITICAL",
+        "score": 0.986,
+        "title": "KERNEL: 4 independent detector(s) flagged this window - log volume on KERNEL is 581.4 sigma above its baseline",
+        "detectors": [
+          "first_seen_template",
+          "iforest",
+          "mad_log_count",
+          "zscore_new_template_count"
+        ],
+        "metric": "log_count",
+        "observed": 32796.0,
+        "baseline": 39.0,
+        "sample_line": "data storage interrupt"
+      },
+      {
+        "finding_id": "2ac756015f2d",
+        "service": "KERNEL",
+        "window_start": "2005-06-11 17:00:00",
+        "window_end": "2005-06-11 18:00:00",
+        "severity": "CRITICAL",
+        "score": 0.98,
+        "title": "KERNEL: 4 independent detector(s) flagged this window - error volume on KERNEL is 1255.5 sigma above its baseline",
+        "detectors": [
+          "iforest",
+          "mad_log_count",
+          "markov_surprise",
+          "zscore_error_count",
+          "zscore_error_rate",
+          "zscore_log_count"
+        ],
+        "metric": "error_count",
+        "observed": 17627.0,
+        "baseline": 4.6,
+        "sample_line": "machine check interrupt (bit=0x10): L2 DCU read error"
       }
     ],
     "affected_services": [
       {
-        "service": "nova-api",
+        "service": "DISCOVERY",
         "findings": 16,
-        "max_score": 0.899,
-        "first_window": "2026-12-07 09:20:00",
-        "last_window": "2026-12-07 10:29:00",
+        "max_score": 1.0,
+        "first_window": "2005-06-17 07:00:00",
+        "last_window": "2005-07-01 11:00:00",
         "by_severity": {
-          "HIGH": 4,
-          "LOW": 6,
-          "CRITICAL": 1,
-          "MEDIUM": 5
+          "LOW": 1,
+          "CRITICAL": 9,
+          "HIGH": 2,
+          "MEDIUM": 4
         }
       },
       {
-        "service": "nova-compute",
-        "findings": 46,
-        "max_score": 0.892,
-        "first_window": "2026-12-07 09:20:00",
-        "last_window": "2026-12-07 10:29:00",
+        "service": "KERNEL",
+        "findings": 95,
+        "max_score": 0.997,
+        "first_window": "2005-06-03 15:00:00",
+        "last_window": "2005-07-03 20:00:00",
         "by_severity": {
-          "CRITICAL": 1,
-          "LOW": 8,
+          "LOW": 15,
+          "CRITICAL": 23,
           "HIGH": 35,
+          "MEDIUM": 22
+        }
+      },
+      {
+        "service": "HARDWARE",
+        "findings": 9,
+        "max_score": 0.962,
+        "first_window": "2005-06-20 08:00:00",
+        "last_window": "2005-07-01 11:00:00",
+        "by_severity": {
+          "CRITICAL": 5,
+          "LOW": 1,
+          "MEDIUM": 2,
+          "HIGH": 1
+        }
+      },
+      {
+        "service": "APP",
+        "findings": 7,
+        "max_score": 0.9,
+        "first_window": "2005-06-13 14:00:00",
+        "last_window": "2005-06-30 16:00:00",
+        "by_severity": {
+          "HIGH": 2,
+          "MEDIUM": 2,
+          "LOW": 2,
+          "CRITICAL": 1
+        }
+      },
+      {
+        "service": "LINKCARD",
+        "findings": 14,
+        "max_score": 0.834,
+        "first_window": "2005-06-05 00:00:00",
+        "last_window": "2005-07-02 10:00:00",
+        "by_severity": {
+          "LOW": 11,
+          "HIGH": 2,
+          "MEDIUM": 1
+        }
+      },
+      {
+        "service": "BGLMASTER",
+        "findings": 2,
+        "max_score": 0.565,
+        "first_window": "2005-06-20 08:00:00",
+        "last_window": "2005-06-28 13:00:00",
+        "by_severity": {
           "MEDIUM": 2
+        }
+      },
+      {
+        "service": "CMCS",
+        "findings": 1,
+        "max_score": 0.45,
+        "first_window": "2005-06-13 09:00:00",
+        "last_window": "2005-06-13 09:00:00",
+        "by_severity": {
+          "MEDIUM": 1
+        }
+      },
+      {
+        "service": "MMCS",
+        "findings": 3,
+        "max_score": 0.344,
+        "first_window": "2005-06-27 16:00:00",
+        "last_window": "2005-06-28 13:00:00",
+        "by_severity": {
+          "LOW": 3
+        }
+      },
+      {
+        "service": "FATAL",
+        "findings": 1,
+        "max_score": 0.221,
+        "first_window": "2005-06-21 21:00:00",
+        "last_window": "2005-06-21 21:00:00",
+        "by_severity": {
+          "LOW": 1
         }
       }
     ]

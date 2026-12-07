@@ -1,4 +1,32 @@
 {
+  "bgl": {
+    "run_dir": "data\\processed\\bgl",
+    "ensemble": {
+      "precision": 0.473,
+      "recall": 0.8333,
+      "f1": 0.6034
+    },
+    "best_single_detector": {
+      "name": "mad_log_count",
+      "f1": 0.5419
+    },
+    "ensemble_beats_best_single": true,
+    "f1_gain_over_best_single": 0.0615,
+    "lead_time_minutes": -1415.46,
+    "lead_time_note": "",
+    "benign_spikes_suppressed": 100,
+    "labelled_windows": 778,
+    "anomalous_windows": 79,
+    "weights_source": "measured-f1",
+    "weights_calibration_set": [
+      "gradual_errors",
+      "saturation",
+      "cascade",
+      "latency_spike",
+      "benign_spike"
+    ],
+    "degraded_run": false
+  },
   "synthetic": {
     "run_dir": "data\\processed\\synthetic",
     "ensemble": {

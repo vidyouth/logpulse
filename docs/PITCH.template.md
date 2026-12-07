@@ -5,9 +5,9 @@
 
 ## The story (about 90 seconds)
 
-**Problem (15s).** A modern stack emits millions of log lines. Our real OpenStack sample alone is
-{{explore.volume.lines_parsed|,}} lines across {{explore.services|len}} services, parsed at
-{{explore.volume.parse_rate|pct}}. Failures announce themselves in those logs long before the outage, but nobody
+**Problem (15s).** A modern stack emits millions of log lines. Our headline dataset, real BlueGene/L supercomputer logs,
+gives us {{bgl.volume.lines_parsed|,}} lines (the first 1,500,000 of the file, a stated subset) across
+{{bgl.services|len}} components, parsed at {{bgl.volume.parse_rate|pct}}. Failures announce themselves in those logs long before the outage, but nobody
 is reading them, and a raw alert flood is noise.
 
 **The rule (15s).** *Detection is code. The LLM only explains.* No agent that detects, scores or ranks calls a
@@ -21,17 +21,17 @@ merges them. The weights are not guessed: each family's weight comes from its me
 {{cal.calibration_set|len}} planted-failure scenarios ({{cal.calibration_set|join}}), which the evaluation data never
 touched. If a detector crashes, the run degrades; it does not die.
 
-**The numbers (25s).** On a held-out planted failure the ensemble reaches F1 {{ks.synthetic.ensemble.f1|.3f}} against
-{{ks.synthetic.best_single_detector.f1|.3f}} for the best single detector ({{ks.synthetic.best_single_detector.name}}),
-fires {{ks.synthetic.lead_time_minutes|.1f}} minutes before the first labelled failure, and suppresses
-{{ks.synthetic.benign_spikes_suppressed}} benign volume-spike windows (more traffic, same error mix) instead of reporting them.
+**The numbers (25s).** On real BGL logs with hourly windows and the dataset's own alert labels, the ensemble reaches
+F1 {{ks.bgl.ensemble.f1|.3f}} (precision {{ks.bgl.ensemble.precision|.3f}}, recall {{ks.bgl.ensemble.recall|.3f}}) against
+{{ks.bgl.best_single_detector.f1|.3f}} for the best single detector ({{ks.bgl.best_single_detector.name}}). On a planted
+synthetic failure it reaches {{ks.synthetic.ensemble.f1|.3f}} against {{ks.synthetic.best_single_detector.f1|.3f}} and fires
+{{ks.synthetic.lead_time_minutes|.1f}} minutes before the first labelled failure.
 
-**Honest caveat, on the real data.** On the real OpenStack labels our F1 is only {{ks.openstack.ensemble.f1|.3f}} and
-the ensemble does not beat its best single detector. We say so, and we know why: the dataset labels *every* row of its
-abnormal file anomalous ({{explore.labels.parser_anomalous_rows|,}} rows), but its label file lists only
-{{explore.labels.listed_anomalous_instances}} instances, which touch just
-{{explore.labels.rows_mentioning_listed_instances}} lines. The abnormal period contains almost no error lines, so
-windowed error detectors have little to find. That is a labelling gap, not a hidden result.
+**Honest caveats.** On BGL the lead time is {{ks.bgl.lead_time_minutes|.0f}} minutes: the first alert comes after the
+first labelled failure, so we claim detection, not early warning, on this data. On the OpenStack sample our F1 is only
+{{ks.openstack.ensemble.f1|.3f}} and the ensemble does not beat its best single detector; the dataset labels every row of
+its abnormal file anomalous ({{explore.labels.parser_anomalous_rows|,}} rows) but lists only
+{{explore.labels.listed_anomalous_instances}} instances. That is a labelling gap, not a hidden result.
 
 **Day 2 (10s).** Correlation to rank the root-cause service, a prediction agent for failures before they happen, a
 deterministic rulebook for next-best actions, and the advisor that turns all of it into prose, with every claim
@@ -50,7 +50,7 @@ and never sees a raw log.
 - **"Where do the weights come from?"** `{{cal.generated_by}}` measures every detector on planted-failure scenarios and
   writes `reports/calibration/detector_f1.json`; `logpulse/calibration.py` turns F1 into weights. They are fitted on the
   sim scenarios only and reported on a different generator's data and on real logs.
-- **"Why is real-data F1 low?"** See the caveat above. We report it instead of tuning to it.
+- **"Why is OpenStack F1 low?"** See the caveat above. We report it instead of tuning to it.
 - **"Did you tune thresholds until the demo looked good?"** No. We measured a variant that hides single-detector
   alerts and rejected it because it cost recall (see HANDOFF.md).
 - **"Does it flag a benign traffic spike?"** The statistical agent suppresses it; the ML detectors still flag it. That is
