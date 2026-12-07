@@ -30,13 +30,72 @@ class PipelineReport:
     findings: list[Finding] = field(default_factory=list)
     context_keys: list[str] = field(default_factory=list)
 
+    #: agents whose failure means there is no usable output at all. Every other
+    #: agent failing degrades the result but the run still completes.
+    CRITICAL_AGENTS = ("ingest", "metrics", "evidence")
+
     @property
     def ok(self) -> bool:
         return all(r.ok for r in self.results)
 
+    @property
+    def failed_agents(self) -> list[str]:
+        return [r.agent for r in self.results if not r.ok]
+
+    @property
+    def degraded(self) -> bool:
+        """True when something failed but the run still produced findings."""
+        return bool(self.failed_agents) and not self.critical_failure
+
+    @property
+    def critical_failure(self) -> bool:
+        return any(a in self.CRITICAL_AGENTS for a in self.failed_agents)
+
+    def insights(self, *, top: int = 5) -> dict[str, Any]:
+        """Short "what happened and where" summary for the dashboard.
+
+        Derived purely from the consensus findings, so it can never disagree
+        with findings.parquet. Highest score first for the top list; services
+        ranked by their worst finding.
+        """
+        fs = sorted(self.findings, key=lambda f: (-f.score, f.window_start))
+        services: dict[str, dict[str, Any]] = {}
+        for f in sorted(self.findings, key=lambda f: f.window_start):
+            s = services.setdefault(f.service, {
+                "service": f.service, "findings": 0, "max_score": 0.0,
+                "first_window": str(f.window_start), "last_window": str(f.window_start),
+                "by_severity": {},
+            })
+            s["findings"] += 1
+            s["max_score"] = round(max(s["max_score"], f.score), 3)
+            s["last_window"] = str(f.window_start)
+            s["by_severity"][f.severity] = s["by_severity"].get(f.severity, 0) + 1
+        return {
+            "total_findings": len(fs),
+            "by_severity": {k: sum(1 for f in fs if f.severity == k)
+                            for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW")},
+            "top_anomalies": [
+                {
+                    "finding_id": f.finding_id, "service": f.service,
+                    "window_start": str(f.window_start), "window_end": str(f.window_end),
+                    "severity": f.severity, "score": round(f.score, 3), "title": f.title,
+                    "detectors": f.evidence.extra.get("voting_detectors", [f.detector]),
+                    "metric": f.evidence.metric,
+                    "observed": round(float(f.evidence.observed), 4),
+                    "baseline": round(float(f.evidence.baseline), 4),
+                    "sample_line": (f.evidence.sample_lines[0][:240] if f.evidence.sample_lines else ""),
+                }
+                for f in fs[:top]
+            ],
+            "affected_services": sorted(services.values(), key=lambda s: -s["max_score"]),
+        }
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "ok": self.ok,
+            "degraded": self.degraded,
+            "critical_failure": self.critical_failure,
+            "failed_agents": self.failed_agents,
             "agents": [
                 {
                     "agent": r.agent,
@@ -49,6 +108,7 @@ class PipelineReport:
                 for r in self.results
             ],
             "total_findings": len(self.findings),
+            "insights": self.insights(),
             "context_keys": self.context_keys,
         }
 
@@ -62,6 +122,9 @@ class PipelineReport:
                     v = str(v)[:157] + "..."
                 lines.append(f"        {k}: {v}")
         lines.append("-" * 72)
+        if self.failed_agents:
+            mode = "CRITICAL FAILURE" if self.critical_failure else "DEGRADED RUN (completed without them)"
+            lines.append(f"{mode}: failed agents = {self.failed_agents}")
         lines.append(f"total consensus findings: {len(self.findings)}")
         lines.append("=" * 72)
         return "\n".join(lines)
@@ -93,6 +156,7 @@ class Orchestrator:
                 pending_detectors = []
             log.info("running agent %s", agent.name)
             result = agent(ctx)
+            ctx.setdefault("agent_stats", {})[result.agent] = result.stats
             report.results.append(result)
             report.findings.extend(result.findings)
             if not result.ok:
@@ -119,6 +183,7 @@ class Orchestrator:
         raw: list[Finding] = list(ctx.get("findings_raw") or [])
         for agent, result in zip(detectors, results):
             report.results.append(result)
+            ctx.setdefault("agent_stats", {})[result.agent] = result.stats
             raw.extend(result.findings)
             for key in agent.provides:
                 if key.startswith("findings_"):
@@ -134,6 +199,7 @@ class Orchestrator:
 
 def build_day1_pipeline(**config: Any) -> Orchestrator:
     from .agents.evidence_agent import EvidenceAgent
+    from .agents.exploration_agent import ExplorationAgent
     from .agents.ingest_agent import IngestAgent
     from .agents.metrics_agent import MetricsAgent
     from .agents.ml_agent import MLAgent
@@ -148,6 +214,7 @@ def build_day1_pipeline(**config: Any) -> Orchestrator:
             MLAgent(**config.get("ml", {})),
             SequenceAgent(**config.get("sequence", {})),
             EvidenceAgent(**config.get("evidence", {})),
+            ExplorationAgent(**config.get("exploration", {})),
         ]
     )
 

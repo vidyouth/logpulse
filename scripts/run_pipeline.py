@@ -16,6 +16,7 @@ Examples
         --limit 300000 --window 5min \
         --out data/processed/bgl
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from logpulse import evaluation  # noqa: E402
+from logpulse.agents import exploration_agent  # noqa: E402
 from logpulse.orchestrator import build_day1_pipeline, save_outputs  # noqa: E402
 
 
@@ -46,17 +48,32 @@ def expand(patterns: list[str]) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description="LogPulse Day 1 pipeline")
     ap.add_argument("--dataset", required=True, choices=["openstack", "bgl"])
-    ap.add_argument("--logs", nargs="+", required=True,
-                    help="log file paths or globs")
-    ap.add_argument("--labels", default=None,
-                    help="OpenStack anomaly_labels.txt (ignored for BGL)")
-    ap.add_argument("--out", default="data/processed/run",
-                    help="output directory for parquet + report")
-    ap.add_argument("--window", default="1min", help="aggregation window, e.g. 1min, 5min")
+    ap.add_argument("--logs", nargs="+", required=True, help="log file paths or globs")
+    ap.add_argument(
+        "--labels", default=None, help="OpenStack anomaly_labels.txt (ignored for BGL)"
+    )
+    ap.add_argument(
+        "--out",
+        default="data/processed/run",
+        help="output directory for parquet + report",
+    )
+    ap.add_argument(
+        "--window", default="1min", help="aggregation window, e.g. 1min, 5min"
+    )
     ap.add_argument("--limit", type=int, default=None, help="max log lines to parse")
-    ap.add_argument("--min-votes", type=int, default=1,
-                    help="detector families that must agree for a consensus finding")
+    ap.add_argument(
+        "--min-votes",
+        type=int,
+        default=1,
+        help="detector families that must agree for a consensus finding",
+    )
     ap.add_argument("--contamination", type=float, default=0.02)
+    ap.add_argument(
+        "--exploration-out",
+        default=None,
+        help="path prefix for the exploration report (writes <prefix>.md and "
+        "<prefix>.json). Default: <out>/exploration",
+    )
     ap.add_argument("--no-eval", action="store_true", help="skip the metrics report")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
@@ -70,7 +87,9 @@ def main() -> int:
     if not paths:
         print(f"ERROR: no log files matched {args.logs}", file=sys.stderr)
         return 2
-    print(f"parsing {len(paths)} file(s): {paths[:5]}{' ...' if len(paths) > 5 else ''}")
+    print(
+        f"parsing {len(paths)} file(s): {paths[:5]}{' ...' if len(paths) > 5 else ''}"
+    )
 
     out_dir = Path(args.out)
     pipeline = build_day1_pipeline(
@@ -96,6 +115,29 @@ def main() -> int:
         print(f"  {k}: {v}")
     print(f"  events: {ctx['events_path']}")
 
+    exploration = ctx.get("exploration")
+    if exploration:
+        prefix = (
+            Path(args.exploration_out)
+            if args.exploration_out
+            else out_dir / "exploration"
+        )
+        prefix.parent.mkdir(parents=True, exist_ok=True)
+        runtime = sum(r.duration_s for r in report.results)
+        prefix.with_suffix(".json").write_text(
+            json.dumps(
+                {**exploration, "pipeline_runtime_s": round(runtime, 2)},
+                indent=2,
+                default=str,
+            ),
+            encoding="utf-8",
+        )
+        prefix.with_suffix(".md").write_text(
+            exploration_agent.render_markdown(exploration, runtime_s=runtime),
+            encoding="utf-8",
+        )
+        print(f"  exploration: {prefix.with_suffix('.md')}")
+
     if not args.no_eval and ctx.get("events") is not None:
         metrics = evaluation.report(
             report.findings,
@@ -103,7 +145,9 @@ def main() -> int:
             window=args.window,
             raw_findings=ctx.get("findings_raw_enriched") or ctx.get("findings_raw"),
         )
-        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str))
+        (out_dir / "metrics.json").write_text(
+            json.dumps(metrics, indent=2, default=str)
+        )
         print("\n" + "=" * 72)
         print("EVALUATION vs ground-truth labels")
         print("=" * 72)
@@ -116,13 +160,24 @@ def main() -> int:
         print(f"tp/fp/fn         : {o['tp']}/{o['fp']}/{o['fn']}")
         lt = metrics["lead_time"]
         if lt.get("failure_detected"):
-            print(f"lead time        : {lt['lead_time_minutes']} min before first labelled failure")
+            print(
+                f"lead time        : {lt['lead_time_minutes']} min before first labelled failure"
+            )
         print("\nper detector:")
         for row in metrics["per_detector"][:12]:
-            print(f"  {row['detector']:<28} P={row['precision']:.3f} R={row['recall']:.3f} F1={row['f1']:.3f}")
+            print(
+                f"  {row['detector']:<28} P={row['precision']:.3f} R={row['recall']:.3f} F1={row['f1']:.3f}"
+            )
         print(f"\nmetrics written to {out_dir / 'metrics.json'}")
 
-    return 0 if report.ok else 1
+    # A dead detector degrades the run (exit 0, flagged in the report); a dead
+    # ingest/metrics/evidence agent means there is nothing to show (exit 1).
+    if report.degraded:
+        print(
+            f"WARNING: degraded run, failed agents: {report.failed_agents}",
+            file=sys.stderr,
+        )
+    return 1 if report.critical_failure else 0
 
 
 if __name__ == "__main__":

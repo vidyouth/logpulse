@@ -1,0 +1,367 @@
+{
+  "dataset": "openstack",
+  "formats": {
+    "format": "<logfile> <date> <time> <pid> <LEVEL> <component> [<req-id> <tenant> <user> - - -] <message>",
+    "sources": "nova-api, nova-compute, nova-scheduler log files (loghub OpenStack)",
+    "label_scheme": "anomaly_labels.txt lists injected VM instance UUIDs; the parser also marks every row from openstack_abnormal.log as anomalous (file-level label)"
+  },
+  "sources": {
+    "openstack_abnormal.log": {
+      "lines": 18434,
+      "first": "2017-05-14 19:39:01.445000",
+      "last": "2017-05-14 21:56:25.531000"
+    },
+    "openstack_normal1.log": {
+      "lines": 52312,
+      "first": "2017-05-16 00:00:00.008000",
+      "last": "2017-05-16 06:25:02.870000"
+    },
+    "openstack_normal2.log": {
+      "lines": 137074,
+      "first": "2017-05-16 15:15:54.960000",
+      "last": "2017-05-17 12:02:35.320000"
+    }
+  },
+  "volume": {
+    "lines_parsed": 207820,
+    "lines_unparsed": 0,
+    "parse_rate": 1.0,
+    "time_range": [
+      "2017-05-14 19:39:01.445000",
+      "2017-05-17 12:02:35.320000"
+    ],
+    "templater": "drain3",
+    "unique_templates": 53,
+    "distinct_components": 12,
+    "distinct_nodes": 0
+  },
+  "services": {
+    "nova-api": {
+      "lines": 102868,
+      "errors": 4,
+      "warnings": 2,
+      "error_rate": 3.9e-05,
+      "windows": 1499,
+      "baseline_error_rate_median_window": 0.0
+    },
+    "nova-compute": {
+      "lines": 104086,
+      "errors": 192,
+      "warnings": 3116,
+      "error_rate": 0.001845,
+      "windows": 1772,
+      "baseline_error_rate_median_window": 0.0
+    },
+    "nova-scheduler": {
+      "lines": 866,
+      "errors": 0,
+      "warnings": 0,
+      "error_rate": 0.0,
+      "windows": 866,
+      "baseline_error_rate_median_window": 0.0
+    }
+  },
+  "top_components": {
+    "nova.osapi_compute.wsgi.server": 78330,
+    "nova.virt.libvirt.imagecache": 45298,
+    "nova.compute.manager": 24784,
+    "nova.metadata.wsgi.server": 20403,
+    "nova.compute.claims": 16520,
+    "nova.virt.libvirt.driver": 10336,
+    "nova.compute.resource_tracker": 6956,
+    "nova.api.openstack.compute.server_external_events": 2065,
+    "nova.api.openstack.wsgi": 2064,
+    "nova.scheduler.host_manager": 866
+  },
+  "levels": {
+    "INFO": 204506,
+    "WARNING": 3118,
+    "ERROR": 194,
+    "CRITICAL": 2
+  },
+  "top_templates_overall": [
+    {
+      "template_id": "E1",
+      "count": 78330,
+      "template": "<IP> \"GET <PATH><HEX><PATH> HTTP/<FLOAT>\" status: <NUM> len: <NUM> time: <FLOAT>"
+    },
+    {
+      "template_id": "E13",
+      "count": 20403,
+      "template": "<IP>,<IP> \"GET <PATH> HTTP/<FLOAT>\" status: <NUM> len: <NUM> time: <FLOAT>"
+    },
+    {
+      "template_id": "E6",
+      "count": 12043,
+      "template": "image <UUID> at (<PATH><HEX>): checking"
+    },
+    {
+      "template_id": "E7",
+      "count": 12043,
+      "template": "image <UUID> at (<PATH><HEX>): in use: on this node <NUM> local, <NUM> on other nodes sharing this instance storage"
+    },
+    {
+      "template_id": "E8",
+      "count": 12035,
+      "template": "Active base files: <PATH><HEX>"
+    },
+    {
+      "template_id": "E3",
+      "count": 10331,
+      "template": "[instance: <UUID>] VM Stopped (Lifecycle Event)"
+    },
+    {
+      "template_id": "E2",
+      "count": 6195,
+      "template": "[instance: <UUID>] Creating image"
+    },
+    {
+      "template_id": "E23",
+      "count": 6194,
+      "template": "[instance: <UUID>] Total disk: <NUM> GB, used: <FLOAT> GB"
+    },
+    {
+      "template_id": "E10",
+      "count": 4130,
+      "template": "[instance: <UUID>] Instance spawned successfully."
+    },
+    {
+      "template_id": "E11",
+      "count": 4130,
+      "template": "[instance: <UUID>] Took <FLOAT> seconds to spawn the instance on the hypervisor."
+    }
+  ],
+  "top_templates_errors": [
+    {
+      "template_id": "E36",
+      "count": 64,
+      "template": "File \"<PATH>\", line <NUM>, in <*>"
+    },
+    {
+      "template_id": "E34",
+      "count": 8,
+      "template": "Error during ComputeManager._run_image_cache_manager_pass"
+    },
+    {
+      "template_id": "E48",
+      "count": 8,
+      "template": "Stdout: u''"
+    },
+    {
+      "template_id": "E47",
+      "count": 8,
+      "template": "Exit code: <NUM>"
+    },
+    {
+      "template_id": "E46",
+      "count": 8,
+      "template": "Command: <PATH> -m oslo_concurrency.prlimit --as=<NUM> --cpu=<NUM> -- env LC_ALL=C LANG=C qemu-img info <PATH><UUID>/disk"
+    },
+    {
+      "template_id": "E45",
+      "count": 8,
+      "template": "InvalidDiskInfo: Disk info file is invalid: qemu-img failed to execute on <PATH><UUID>/disk : Unexpected error while running command."
+    },
+    {
+      "template_id": "E44",
+      "count": 8,
+      "template": "raise exception.InvalidDiskInfo(reason=msg)"
+    },
+    {
+      "template_id": "E43",
+      "count": 8,
+      "template": "backing_file = images.qemu_img_info(path, format).backing_file"
+    },
+    {
+      "template_id": "E42",
+      "count": 8,
+      "template": "disk_path)"
+    },
+    {
+      "template_id": "E41",
+      "count": 8,
+      "template": "inuse_backing_images = self._list_backing_images()"
+    }
+  ],
+  "patterns": {
+    "restart_or_reboot": {
+      "lines": 0,
+      "by_service": {}
+    },
+    "timeout": {
+      "lines": 0,
+      "by_service": {}
+    },
+    "retry": {
+      "lines": 0,
+      "by_service": {}
+    },
+    "connection_problem": {
+      "lines": 0,
+      "by_service": {}
+    },
+    "unavailable": {
+      "lines": 0,
+      "by_service": {}
+    },
+    "slow_requests": {
+      "threshold_seconds": 1.0,
+      "requests_with_latency_field": 98733,
+      "lines": 20,
+      "p50_s": 0.2596,
+      "p99_s": 0.5144,
+      "max_s": 4.1645
+    }
+  },
+  "labels": {
+    "parser_labels": {
+      "0": 189386,
+      "1": 18434
+    },
+    "by_source_file": {
+      "openstack_abnormal.log": {
+        "1": 18434
+      },
+      "openstack_normal1.log": {
+        "0": 52312
+      },
+      "openstack_normal2.log": {
+        "0": 137074
+      }
+    },
+    "listed_anomalous_instances": 4,
+    "rows_mentioning_listed_instances": 112,
+    "parser_anomalous_rows": 18434
+  },
+  "early_anomalies": [
+    {
+      "finding_id": "497de11606d8",
+      "service": "nova-api",
+      "window_start": "2017-05-14 19:43:00",
+      "score": 0.652,
+      "severity": "HIGH",
+      "title": "nova-api: 1 independent detector(s) flagged this window - nova-api looks structurally abnormal (driver: log_count_zscore)",
+      "detectors": [
+        "iforest"
+      ],
+      "metric": "log_count_zscore",
+      "observed": -0.729,
+      "baseline": 0.2307,
+      "sample_lines": [
+        "10.11.10.1 \"GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/detail HTTP/1.1\" status: 200 len: 1874 time: 0.2143178",
+        "10.11.10.1 \"GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/detail HTTP/1.1\" status: 200 len: 211 time: 0.0981789",
+        "HTTP exception thrown: No instances found for any event"
+      ],
+      "top_templates": [
+        "<IP> <*> <*> HTTP/<FLOAT>\" status: <NUM> len: <NUM> time: <FLOAT>",
+        "<IP>,<IP> \"GET <PATH> HTTP/<FLOAT>\" status: <NUM> len: <NUM> time: <FLOAT>"
+      ],
+      "window_rows_labelled_anomalous": 57,
+      "window_rows": 57
+    },
+    {
+      "finding_id": "db8120e568f0",
+      "service": "nova-compute",
+      "window_start": "2017-05-14 21:07:00",
+      "score": 0.672,
+      "severity": "HIGH",
+      "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: log_count_zscore)",
+      "detectors": [
+        "iforest",
+        "lof"
+      ],
+      "metric": "log_count_zscore",
+      "observed": -1.638,
+      "baseline": 0.2307,
+      "sample_lines": [
+        "[instance: d7c7b763-9427-47d2-ace3-08035a001514] VM Started (Lifecycle Event)",
+        "[instance: d7c7b763-9427-47d2-ace3-08035a001514] VM Paused (Lifecycle Event)",
+        "image 0673dd71-34c5-4fbb-86c4-40623fbe45b4 at (/var/lib/nova/instances/_base/a489c868f0c37da93b76227c91bb03908ac0e742): checking"
+      ],
+      "top_templates": [
+        "[instance: <UUID>] VM <*> (Lifecycle Event)",
+        "image <UUID> at (<PATH><HEX>): checking"
+      ],
+      "window_rows_labelled_anomalous": 41,
+      "window_rows": 41
+    },
+    {
+      "finding_id": "2235ada7068d",
+      "service": "nova-compute",
+      "window_start": "2017-05-14 21:08:00",
+      "score": 0.67,
+      "severity": "HIGH",
+      "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: log_count_zscore)",
+      "detectors": [
+        "iforest",
+        "lof"
+      ],
+      "metric": "log_count_zscore",
+      "observed": -1.361,
+      "baseline": 0.2307,
+      "sample_lines": [
+        "image 0673dd71-34c5-4fbb-86c4-40623fbe45b4 at (/var/lib/nova/instances/_base/a489c868f0c37da93b76227c91bb03908ac0e742): checking",
+        "image 0673dd71-34c5-4fbb-86c4-40623fbe45b4 at (/var/lib/nova/instances/_base/a489c868f0c37da93b76227c91bb03908ac0e742): in use: on this node 1 local, 0 on other nodes sharing this instance storage",
+        "Active base files: /var/lib/nova/instances/_base/a489c868f0c37da93b76227c91bb03908ac0e742"
+      ],
+      "top_templates": [
+        "[instance: <UUID>] VM <*> (Lifecycle Event)",
+        "image <UUID> at (<PATH><HEX>): checking"
+      ],
+      "window_rows_labelled_anomalous": 44,
+      "window_rows": 44
+    },
+    {
+      "finding_id": "b88c4694e80a",
+      "service": "nova-compute",
+      "window_start": "2017-05-14 21:43:00",
+      "score": 0.707,
+      "severity": "HIGH",
+      "title": "nova-compute: 2 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: inter_arrival_std)",
+      "detectors": [
+        "iforest",
+        "lof"
+      ],
+      "metric": "inter_arrival_std",
+      "observed": 3.497,
+      "baseline": 1.3633,
+      "sample_lines": [
+        "Auditing locally available compute resources for node cp-1.slowvm1.tcloud-pg0.utah.cloudlab.us",
+        "Total usable vcpus: 16, total allocated vcpus: 1",
+        "Final resource view: name=cp-1.slowvm1.tcloud-pg0.utah.cloudlab.us phys_ram=64172MB used_ram=2560MB phys_disk=15GB used_disk=20GB total_vcpus=16 used_vcpus=1 pci_stats=[]"
+      ],
+      "top_templates": [
+        "[instance: <UUID>] VM <*> (Lifecycle Event)",
+        "image <UUID> at (<PATH><HEX>): checking"
+      ],
+      "window_rows_labelled_anomalous": 47,
+      "window_rows": 47
+    },
+    {
+      "finding_id": "b6ea750766e3",
+      "service": "nova-compute",
+      "window_start": "2017-05-14 21:44:00",
+      "score": 0.661,
+      "severity": "HIGH",
+      "title": "nova-compute: 1 independent detector(s) flagged this window - nova-compute looks structurally abnormal (driver: inter_arrival_std)",
+      "detectors": [
+        "iforest"
+      ],
+      "metric": "inter_arrival_std",
+      "observed": 2.9508,
+      "baseline": 1.3633,
+      "sample_lines": [
+        "Auditing locally available compute resources for node cp-1.slowvm1.tcloud-pg0.utah.cloudlab.us",
+        "Total usable vcpus: 16, total allocated vcpus: 1",
+        "Final resource view: name=cp-1.slowvm1.tcloud-pg0.utah.cloudlab.us phys_ram=64172MB used_ram=2560MB phys_disk=15GB used_disk=20GB total_vcpus=16 used_vcpus=1 pci_stats=[]"
+      ],
+      "top_templates": [
+        "[instance: <UUID>] VM <*> (Lifecycle Event)",
+        "image <UUID> at (<PATH><HEX>): checking"
+      ],
+      "window_rows_labelled_anomalous": 50,
+      "window_rows": 50
+    }
+  ],
+  "pipeline_runtime_s": 56.31
+}
