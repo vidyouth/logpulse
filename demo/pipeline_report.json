@@ -1,0 +1,144 @@
+{
+  "ok": true,
+  "agents": [
+    {
+      "agent": "ingest",
+      "ok": true,
+      "duration_s": 0.151,
+      "findings": 0,
+      "error": "",
+      "stats": {
+        "dataset": "openstack",
+        "rows": 6036,
+        "unparsed_lines": 0,
+        "templater": "masking",
+        "unique_templates": 14,
+        "services": [
+          "nova-api",
+          "nova-compute",
+          "nova-scheduler"
+        ],
+        "time_range": [
+          "2026-12-07 09:00:01.070000",
+          "2026-12-07 10:29:59.336000"
+        ],
+        "labelled_anomalous_rows": 1534,
+        "written_to": "data/processed/demo/events.parquet"
+      }
+    },
+    {
+      "agent": "metrics",
+      "ok": true,
+      "duration_s": 1.188,
+      "findings": 0,
+      "error": "",
+      "stats": {
+        "window": "1min",
+        "rows": 270,
+        "services": 3,
+        "mean_error_rate": 0.1682006726458438
+      }
+    },
+    {
+      "agent": "statistical",
+      "ok": true,
+      "duration_s": 0.334,
+      "findings": 86,
+      "error": "",
+      "stats": {
+        "findings": 86,
+        "benign_spikes_suppressed": 18,
+        "detectors": [
+          "zscore_error_count",
+          "mad_error_count",
+          "zscore_error_rate",
+          "mad_error_rate",
+          "zscore_log_count",
+          "mad_log_count",
+          "zscore_new_template_count",
+          "mad_new_template_count",
+          "ewma_drift_error_rate"
+        ]
+      }
+    },
+    {
+      "agent": "ml",
+      "ok": true,
+      "duration_s": 1.516,
+      "findings": 19,
+      "error": "",
+      "stats": {
+        "findings": 19,
+        "iforest_flagged": 13,
+        "lof_flagged": 6,
+        "features_used": [
+          "log_count",
+          "error_count",
+          "warn_count",
+          "error_rate",
+          "unique_templates",
+          "new_template_count",
+          "template_entropy",
+          "max_burst_per_min",
+          "inter_arrival_std",
+          "fatal_count",
+          "distinct_components",
+          "distinct_nodes",
+          "error_rate_delta",
+          "error_rate_ewma",
+          "log_count_zscore",
+          "error_count_zscore"
+        ],
+        "trained_on_windows": 108
+      }
+    },
+    {
+      "agent": "sequence",
+      "ok": true,
+      "duration_s": 0.41,
+      "findings": 19,
+      "error": "",
+      "stats": {
+        "findings": 19,
+        "first_seen_templates": 6,
+        "rare_template_groups": 1,
+        "markov_surprises": 12
+      }
+    },
+    {
+      "agent": "evidence",
+      "ok": true,
+      "duration_s": 0.538,
+      "findings": 52,
+      "error": "",
+      "stats": {
+        "raw_findings": 124,
+        "consensus_findings": 52,
+        "min_votes": 1,
+        "by_severity": {
+          "HIGH": 34,
+          "MEDIUM": 12,
+          "CRITICAL": 3,
+          "LOW": 3
+        }
+      }
+    }
+  ],
+  "total_findings": 52,
+  "context_keys": [
+    "anomaly_labels_path",
+    "dataset",
+    "events",
+    "events_path",
+    "features",
+    "findings",
+    "findings_ml",
+    "findings_raw",
+    "findings_raw_enriched",
+    "findings_sequence",
+    "findings_statistical",
+    "limit",
+    "log_paths",
+    "window"
+  ]
+}
