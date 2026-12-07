@@ -1,0 +1,33 @@
+# datasets and outputs - never commit these, BGL alone is 709 MB
+data/*
+!data/.gitkeep
+*.parquet
+*.log
+*.tar.gz
+*.zip
+!demo/*.parquet
+!demo/*.json
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# streamlit
+.streamlit/secrets.toml

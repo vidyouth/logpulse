@@ -1,0 +1,52 @@
+# LogPulse: two services, one shared data volume. No Kubernetes, no cluster -
+# the brief puts complex infrastructure out of scope.
+#
+#   docker compose build
+#   docker compose run --rm pipeline   # parse + detect, writes data/processed
+#   docker compose up ui               # dashboard on http://localhost:8501
+#
+# Everyone on the team runs the same image, so "works on my machine" never
+# costs us demo time.
+
+services:
+  pipeline:
+    build: .
+    image: logpulse:latest
+    volumes:
+      - ./data:/app/data
+      - ./logpulse:/app/logpulse      # live code reload while iterating
+      - ./scripts:/app/scripts
+    environment:
+      - PYTHONPATH=/app
+    command: >
+      python scripts/run_pipeline.py
+      --dataset ${DATASET:-openstack}
+      --logs ${LOGS:-data/raw/OpenStack/*.log}
+      --labels ${LABELS:-data/raw/OpenStack/anomaly_labels.txt}
+      --out ${OUT:-data/processed/openstack}
+      --window ${WINDOW:-1min}
+      -v
+
+  ui:
+    build: .
+    image: logpulse:latest
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./logpulse:/app/logpulse
+      - ./ui:/app/ui
+    environment:
+      - PYTHONPATH=/app
+      - LOGPULSE_RUN_DIR=${OUT:-data/processed/openstack}
+    depends_on:
+      - pipeline
+
+  # one-shot helper: downloads the loghub datasets into ./data/raw
+  fetch-data:
+    build: .
+    image: logpulse:latest
+    volumes:
+      - ./data:/app/data
+      - ./scripts:/app/scripts
+    entrypoint: ["bash", "scripts/download_data.sh", "data/raw"]

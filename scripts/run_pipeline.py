@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Run the LogPulse Day 1 pipeline end to end.
+
+Examples
+--------
+    # OpenStack, 1-minute windows
+    python scripts/run_pipeline.py \
+        --dataset openstack \
+        --logs 'data/raw/OpenStack/*.log' \
+        --labels data/raw/OpenStack/anomaly_labels.txt \
+        --out data/processed/openstack
+
+    # BGL, first 300k lines, 5-minute windows
+    python scripts/run_pipeline.py \
+        --dataset bgl --logs data/raw/BGL/BGL.log \
+        --limit 300000 --window 5min \
+        --out data/processed/bgl
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import logging
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from logpulse import evaluation  # noqa: E402
+from logpulse.orchestrator import build_day1_pipeline, save_outputs  # noqa: E402
+
+
+def expand(patterns: list[str]) -> list[str]:
+    paths: list[str] = []
+    for pattern in patterns:
+        matched = sorted(glob.glob(pattern))
+        if matched:
+            paths.extend(matched)
+        elif Path(pattern).exists():
+            paths.append(pattern)
+    return paths
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="LogPulse Day 1 pipeline")
+    ap.add_argument("--dataset", required=True, choices=["openstack", "bgl"])
+    ap.add_argument("--logs", nargs="+", required=True,
+                    help="log file paths or globs")
+    ap.add_argument("--labels", default=None,
+                    help="OpenStack anomaly_labels.txt (ignored for BGL)")
+    ap.add_argument("--out", default="data/processed/run",
+                    help="output directory for parquet + report")
+    ap.add_argument("--window", default="1min", help="aggregation window, e.g. 1min, 5min")
+    ap.add_argument("--limit", type=int, default=None, help="max log lines to parse")
+    ap.add_argument("--min-votes", type=int, default=1,
+                    help="detector families that must agree for a consensus finding")
+    ap.add_argument("--contamination", type=float, default=0.02)
+    ap.add_argument("--no-eval", action="store_true", help="skip the metrics report")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    args = ap.parse_args()
+
+    logging.basicConfig(
+        level=logging.INFO if args.verbose else logging.WARNING,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+
+    paths = expand(args.logs)
+    if not paths:
+        print(f"ERROR: no log files matched {args.logs}", file=sys.stderr)
+        return 2
+    print(f"parsing {len(paths)} file(s): {paths[:5]}{' ...' if len(paths) > 5 else ''}")
+
+    out_dir = Path(args.out)
+    pipeline = build_day1_pipeline(
+        ml={"contamination": args.contamination},
+        evidence={"min_votes": args.min_votes},
+    )
+
+    ctx = {
+        "dataset": args.dataset,
+        "log_paths": paths,
+        "anomaly_labels_path": args.labels,
+        "limit": args.limit,
+        "window": args.window,
+        "events_path": str(out_dir / "events.parquet"),
+    }
+
+    report = pipeline.run(ctx)
+    print(report.summary())
+
+    written = save_outputs(report, ctx, out_dir)
+    print("\nwrote:")
+    for k, v in written.items():
+        print(f"  {k}: {v}")
+    print(f"  events: {ctx['events_path']}")
+
+    if not args.no_eval and ctx.get("events") is not None:
+        metrics = evaluation.report(
+            report.findings,
+            ctx["events"],
+            window=args.window,
+            raw_findings=ctx.get("findings_raw_enriched") or ctx.get("findings_raw"),
+        )
+        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str))
+        print("\n" + "=" * 72)
+        print("EVALUATION vs ground-truth labels")
+        print("=" * 72)
+        o = metrics["overall"]
+        print(f"labelled windows : {metrics['labelled_windows']}")
+        print(f"anomalous windows: {metrics['anomalous_windows']}")
+        print(f"precision        : {o['precision']:.3f}")
+        print(f"recall           : {o['recall']:.3f}")
+        print(f"f1               : {o['f1']:.3f}")
+        print(f"tp/fp/fn         : {o['tp']}/{o['fp']}/{o['fn']}")
+        lt = metrics["lead_time"]
+        if lt.get("failure_detected"):
+            print(f"lead time        : {lt['lead_time_minutes']} min before first labelled failure")
+        print("\nper detector:")
+        for row in metrics["per_detector"][:12]:
+            print(f"  {row['detector']:<28} P={row['precision']:.3f} R={row['recall']:.3f} F1={row['f1']:.3f}")
+        print(f"\nmetrics written to {out_dir / 'metrics.json'}")
+
+    return 0 if report.ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
