@@ -1,0 +1,209 @@
+{
+  "generated_by": "python -m sim.calibrate",
+  "calibration_set": [
+    "gradual_errors",
+    "saturation",
+    "cascade",
+    "latency_spike",
+    "benign_spike"
+  ],
+  "window": "1min",
+  "pooling": "micro (tp/fp/fn summed across scenarios)",
+  "per_family": {
+    "ewma_drift": {
+      "tp": 47,
+      "fp": 0,
+      "fn": 148,
+      "precision": 1.0,
+      "recall": 0.241,
+      "f1": 0.3884
+    },
+    "first_seen_template": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 165,
+      "precision": 1.0,
+      "recall": 0.0407,
+      "f1": 0.0782
+    },
+    "iforest": {
+      "tp": 122,
+      "fp": 26,
+      "fn": 77,
+      "precision": 0.8243,
+      "recall": 0.6131,
+      "f1": 0.7032
+    },
+    "lof": {
+      "tp": 8,
+      "fp": 17,
+      "fn": 196,
+      "precision": 0.32,
+      "recall": 0.0392,
+      "f1": 0.0699
+    },
+    "mad": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 162,
+      "precision": 1.0,
+      "recall": 0.0636,
+      "f1": 0.1196
+    },
+    "markov_surprise": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 167,
+      "precision": 1.0,
+      "recall": 0.0347,
+      "f1": 0.067
+    },
+    "rare_template": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 206,
+      "precision": 1.0,
+      "recall": 0.019,
+      "f1": 0.0374
+    },
+    "zscore": {
+      "tp": 36,
+      "fp": 0,
+      "fn": 160,
+      "precision": 1.0,
+      "recall": 0.1837,
+      "f1": 0.3103
+    }
+  },
+  "per_detector": {
+    "ewma_drift_error_rate": {
+      "tp": 47,
+      "fp": 0,
+      "fn": 148,
+      "precision": 1.0,
+      "recall": 0.241,
+      "f1": 0.3884
+    },
+    "first_seen_template": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 165,
+      "precision": 1.0,
+      "recall": 0.0407,
+      "f1": 0.0782
+    },
+    "iforest": {
+      "tp": 122,
+      "fp": 26,
+      "fn": 77,
+      "precision": 0.8243,
+      "recall": 0.6131,
+      "f1": 0.7032
+    },
+    "lof": {
+      "tp": 8,
+      "fp": 17,
+      "fn": 196,
+      "precision": 0.32,
+      "recall": 0.0392,
+      "f1": 0.0699
+    },
+    "mad_error_count": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 45,
+      "precision": 1.0,
+      "recall": 0.0625,
+      "f1": 0.1176
+    },
+    "mad_error_rate": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 46,
+      "precision": 1.0,
+      "recall": 0.0417,
+      "f1": 0.08
+    },
+    "mad_log_count": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 77,
+      "precision": 1.0,
+      "recall": 0.061,
+      "f1": 0.1149
+    },
+    "mad_new_template_count": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 85,
+      "precision": 1.0,
+      "recall": 0.0659,
+      "f1": 0.1237
+    },
+    "markov_surprise": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 167,
+      "precision": 1.0,
+      "recall": 0.0347,
+      "f1": 0.067
+    },
+    "rare_template": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 206,
+      "precision": 1.0,
+      "recall": 0.019,
+      "f1": 0.0374
+    },
+    "zscore_error_count": {
+      "tp": 21,
+      "fp": 0,
+      "fn": 182,
+      "precision": 1.0,
+      "recall": 0.1034,
+      "f1": 0.1875
+    },
+    "zscore_error_rate": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 181,
+      "precision": 1.0,
+      "recall": 0.0995,
+      "f1": 0.181
+    },
+    "zscore_log_count": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 85,
+      "precision": 1.0,
+      "recall": 0.0116,
+      "f1": 0.023
+    },
+    "zscore_new_template_count": {
+      "tp": 23,
+      "fp": 0,
+      "fn": 146,
+      "precision": 1.0,
+      "recall": 0.1361,
+      "f1": 0.2396
+    }
+  },
+  "scenarios": {
+    "gradual_errors": {
+      "anomalous_windows": 50
+    },
+    "saturation": {
+      "anomalous_windows": 45
+    },
+    "cascade": {
+      "anomalous_windows": 87
+    },
+    "latency_spike": {
+      "anomalous_windows": 35
+    },
+    "benign_spike": {
+      "anomalous_windows": 0
+    }
+  }
+}
