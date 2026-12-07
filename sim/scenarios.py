@@ -49,6 +49,9 @@ API_C, COMP_C, SCHED_C = (
     "nova.scheduler.filter_scheduler",
 )
 BASE_RATES = {"nova-api": 18, "nova-compute": 14, "nova-scheduler": 8}  # lines / minute
+UUID_COMPUTE = [
+    t for t in ms.NORMAL_COMPUTE if "{uuid}" in t
+]  # templates that can carry a label
 BENIGN_WARNING = "Unknown base file: /var/lib/nova/instances/_base/a489c868f0c37da93b76227c91bb03908ac0e742"
 
 
@@ -100,6 +103,11 @@ class Sim:
         planted: bool = False,
         uuid: str | None = None,
     ) -> None:
+        if planted and (not uuid or uuid not in content):
+            # a planted line the parser cannot label would silently become "normal"
+            raise ValueError(
+                f"planted line must carry its instance uuid so it can be labelled: {content!r}"
+            )
         ts = self.jitter(minute)
         self.rows.append(
             (ts, ms.openstack_line(ts, service, level, component, content, self.rng))
@@ -251,7 +259,7 @@ def _saturation(s: Sim) -> None:
             # proxies only: more volume, more warnings, more retries, then novelty
             for _ in range(int(9 * ramp) + 1):
                 s.planted_line(
-                    m, "nova-compute", "INFO", COMP_C, s.rng.choice(ms.NORMAL_COMPUTE)
+                    m, "nova-compute", "INFO", COMP_C, s.rng.choice(UUID_COMPUTE)
                 )
             for _ in range(int(10 * ramp) + 1):
                 s.planted_line(
