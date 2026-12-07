@@ -42,3 +42,10 @@ uv run python scripts/run_pipeline.py --dataset openstack --logs 'data/raw/OpenS
 uv run python -m pytest -q
 LOGPULSE_RUN_DIR=demo streamlit run ui/app.py
 ```
+
+## Update: BGL headline run (tiers 0, 1, 2 completed)
+- `demo/` and the pitch now use real BGL: first 1,500,000 lines of `BGL.log` (the full 4.7M-line parse did not finish in 5 min), 1h windows. Numbers: `reports/key_slide.md`. Ensemble beats best single detector (mad_log_count); lead time is negative (detection only, no early warning). `BGL.log` was extracted from the ML Lead's export zip; it is git-ignored.
+- Tier 1: architecture paragraph in `docs/PITCH.md` / `reports/architecture_mapping.md`, generated from `demo/metrics.json`. Top 5 findings have raw lines, voting detectors, nodes. **Gap:** no per-alert category (the BGL parser only carries a 0/1 label).
+- Tier 2 (separate commit, easy to revert): `evidence.extra["implicated_racks"]` (top 3 racks by evidence lines) in `evidence_agent.attach_evidence`; additive, no contract change.
+- Dashboard "Log events" tile shows "-" with `LOGPULSE_RUN_DIR=demo` (no `events.parquet` in demo/); UI is Builder A's.
+- Slow tests were not re-run in this pass; only the fast set (`-m "not slow"`).

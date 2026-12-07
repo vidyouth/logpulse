@@ -7,7 +7,7 @@
     {
       "agent": "ingest",
       "ok": true,
-      "duration_s": 51.369,
+      "duration_s": 55.153,
       "findings": 0,
       "error": "",
       "stats": {
@@ -38,7 +38,7 @@
     {
       "agent": "metrics",
       "ok": true,
-      "duration_s": 4.43,
+      "duration_s": 4.503,
       "findings": 0,
       "error": "",
       "stats": {
@@ -51,7 +51,7 @@
     {
       "agent": "statistical",
       "ok": true,
-      "duration_s": 1.073,
+      "duration_s": 1.042,
       "findings": 208,
       "error": "",
       "stats": {
@@ -73,7 +73,7 @@
     {
       "agent": "ml",
       "ok": true,
-      "duration_s": 4.983,
+      "duration_s": 5.188,
       "findings": 38,
       "error": "",
       "stats": {
@@ -104,7 +104,7 @@
     {
       "agent": "sequence",
       "ok": true,
-      "duration_s": 3.304,
+      "duration_s": 3.09,
       "findings": 237,
       "error": "",
       "stats": {
@@ -117,7 +117,7 @@
     {
       "agent": "evidence",
       "ok": true,
-      "duration_s": 55.41,
+      "duration_s": 62.833,
       "findings": 148,
       "error": "",
       "stats": {
@@ -146,7 +146,7 @@
     {
       "agent": "exploration",
       "ok": true,
-      "duration_s": 4.672,
+      "duration_s": 5.086,
       "findings": 0,
       "error": "",
       "stats": {
