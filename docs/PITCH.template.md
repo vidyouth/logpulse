@@ -37,6 +37,19 @@ its abnormal file anomalous ({{explore.labels.parser_anomalous_rows|,}} rows) bu
 deterministic rulebook for next-best actions, and the advisor that turns all of it into prose, with every claim
 verified in code.
 
+## Architecture mapping: "the Log Analysis Agent"
+
+<!-- ARCH:BEGIN -->
+The brief asks for one Log Analysis Agent. We built it as four collaborating sub-agents: Statistical, ML and Sequence
+detectors, plus an Evidence/Consensus agent that merges their votes. We split it because each uses an independent
+technique, and one detector alone misses what the others catch. Measured on real BGL ({{bgl.volume.lines_parsed|,}}
+lines, hourly windows), the best statistical detector ({{bglm.per_detector.2.detector}}) scores F1 {{bglm.per_detector.2.f1|.3f}},
+the best sequence detector ({{bglm.per_detector.5.detector}}) {{bglm.per_detector.5.f1|.3f}}, and the ML detector
+({{bglm.per_detector.8.detector}}) {{bglm.per_detector.8.f1|.3f}}. Merged by weighted consensus, the ensemble reaches
+{{bglm.per_detector.0.f1|.3f}} with recall {{bglm.per_detector.0.recall|.3f}}, above every single detector, because each family
+catches windows the others miss.
+<!-- ARCH:END -->
+
 ## Prepared answer: "Why agents and not one script?"
 
 Each agent is an independent detector with its own failure mode. They run in parallel over a shared context, and their
